@@ -1,26 +1,121 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* =========================================
+     JUNKTRIP.ID BRAND COLOR PALETTE (OKLCH / HEX)
+     ========================================= */
+  
+  /* Primary: Navy (#1A3263) */
+  --primary: #1A3263;
+  --primary-foreground: #FFFFFF;
+  --color-primary-hover: #122449;
+
+  /* Secondary: Blue (#547792) */
+  --secondary: #547792;
+  --secondary-foreground: #FFFFFF;
+  --color-secondary-hover: #415e75;
+
+  /* Accent: Yellow (#FAB95B) */
+  --accent: #FAB95B;
+  --accent-foreground: #1A3263;
+  --color-accent-hover: #f9a833;
+
+  /* Muted: Beige (#E8E2DB) */
+  --muted: #E8E2DB;
+  --muted-foreground: #64748b;
+
+  /* Background & Layout Tokens */
+  --background: #FFFFFF;
+  --foreground: #1A3263;
+
+  --card: #FFFFFF;
+  --card-foreground: #1A3263;
+
+  --popover: #FFFFFF;
+  --popover-foreground: #1A3263;
+
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #E8E2DB;
+  --input: #E8E2DB;
+  --ring: #547792;
+  --radius: 0.75rem;
+
+  /* Sidebar Tokens (Jika Pakai Sidebar Shadcn) */
+  --sidebar: #1A3263;
+  --sidebar-foreground: #FFFFFF;
+  --sidebar-primary: #FAB95B;
+  --sidebar-primary-foreground: #1A3263;
+  --sidebar-accent: #547792;
+  --sidebar-accent-foreground: #FFFFFF;
+  --sidebar-border: #2A437E;
+  --sidebar-ring: #FAB95B;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+
+  /* Primary */
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--color-primary-hover);
+
+  /* Secondary */
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-hover: var(--color-secondary-hover);
+
+  /* Accent */
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-hover: var(--color-accent-hover);
+
+  /* Muted */
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  /* Card & Popover */
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  /* Borders & Inputs */
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* Radius Utilities */
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+
+  /* Fonts */
+  --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), Arial, sans-serif;
+  @apply antialiased min-h-screen flex flex-col;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
 }
