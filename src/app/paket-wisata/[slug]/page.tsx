@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { TOUR_PACKAGES } from "@/data/dummy-data";
+import { client } from "@/sanity/lib/client";
 import TourDetailClient from "@/components/tour/TourDetail";
 
 interface TourDetailPageProps {
@@ -10,7 +10,27 @@ interface TourDetailPageProps {
 
 export default async function TourDetailPage({ params }: TourDetailPageProps) {
   const { slug } = await params;
-  const tour = TOUR_PACKAGES.find((p) => p.slug === slug);
+
+  const query = `*[_type == "tour" && slug.current == $slug][0] {
+    _id,
+    title,
+    "slug": slug.current,
+    badge,
+    location,
+    duration,
+    price,
+    rating,
+    image,
+    description,
+    highlights,
+    includes,
+    excludes,
+    gallery,
+    priceTable,
+    itinerary
+  }`;
+
+  const tour = await client.fetch(query, { slug });
 
   if (!tour) {
     notFound();

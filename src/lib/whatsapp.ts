@@ -6,7 +6,6 @@ export const createWhatsAppLink = ({
   date,
 }: {
   phone: string;
-  // Tambahkan 'Pertanyaan Umum' atau izinkan string bebas
   category: 'Wisata' | 'Mobil' | 'Motor' | 'Pertanyaan Umum' | string;
   title: string;
   price?: string;

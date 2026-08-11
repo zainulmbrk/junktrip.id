@@ -3,73 +3,94 @@
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Bike } from "lucide-react";
-import { VEHICLES } from "@/data/motorBike-data";
+import { client } from "@/sanity/lib/client";
+import { MotorbikeProps } from "@/lib/type";
 import CardMotorbike from "@/components/ui/CardMotorbike";
 import CatalogHeader from "@/components/ui/CatalogHeader";
 import CatalogFilterBar from "@/components/ui/CatalogFilterBar";
 import LoadMoreButton from "@/components/ui/LoadMoreButton";
 
-// Opsi filter transmisi motor
 const MOTOR_TRANSMISSION_OPTIONS = [
   { value: "all", label: "Semua Transmisi" },
   { value: "automatic", label: "Matic" },
   { value: "manual", label: "Manual / Kopling" },
 ];
 
-const INITIAL_LIMIT = 9; // limit pagination
+const INITIAL_LIMIT = 9;
 
 function RentMotorbikeContent() {
   const searchParams = useSearchParams();
 
-  // Get the search query from the URL (if triggered from Hero Section)
   const initialQuery = searchParams.get("q") || "";
   const initialType = searchParams.get("type") || "";
+
+  const [motors, setMotors] = useState<MotorbikeProps[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
 
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [selectedTransmission, setSelectedTransmission] =
     useState<string>("all");
-
-  // State to control the number of motor vehicles displayed
   const [visibleCount, setVisibleCount] = useState(INITIAL_LIMIT);
 
-  // Synchronize the search keyword if the URL parameters change
+  // Fetch data dari Sanity Studio
+  useEffect(() => {
+    async function fetchMotors() {
+      try {
+        setLoading(true);
+        // GROQ query "motorbike" / "vehicle"
+        const query = `*[_type == "motorbike" || (_type == "vehicle" && type == "motor")] | order(_createdAt desc) {
+          _id,
+          "title": select(defined(title) => title, name),
+          brand,
+          pricePerDay,
+          transmission,
+          features,
+          image
+        }`;
+        const data = await client.fetch(query);
+        setMotors(data);
+      } catch (error) {
+        console.error("Gagal mengambil data sewa motor dari Sanity:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchMotors();
+  }, []);
+
   useEffect(() => {
     setSearchQuery(initialQuery);
   }, [initialQuery]);
 
-  // Reset pagination to the initial limit if the search or filter changes
   useEffect(() => {
     setVisibleCount(INITIAL_LIMIT);
   }, [searchQuery, selectedTransmission, initialType]);
 
-  const motorbikeVehicles = VEHICLES.filter((v) => v.type === "motor");
-
   // Logic Filter Search & Transmisi
-  const filteredMotors = motorbikeVehicles.filter((motor) => {
-    // 1. Match Keyword (Search by Name/Brand)
+  const filteredMotors = motors.filter((motor) => {
     const matchesSearch =
-      motor.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      motor.title?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       motor.brand?.toLowerCase().includes(searchQuery.toLowerCase());
 
-    // 2. Match Transmisi
     const matchesTransmission =
       selectedTransmission === "all" ||
-      motor.transmission.toLowerCase() === selectedTransmission.toLowerCase();
+      motor.transmission?.toLowerCase() === selectedTransmission.toLowerCase();
 
-    // 3. Match the Service Type / Category from the Hero Section (e.g., 'automatic', 'big
     let matchesType = true;
     if (initialType) {
       const typeLower = initialType.toLowerCase().replace("-", " ");
       matchesType =
-        motor.features.some((feature) =>
-          feature.toLowerCase().includes(typeLower),
-        ) || motor.transmission.toLowerCase().includes(typeLower);
+        (motor.features &&
+          motor.features.some((feature) =>
+            feature.toLowerCase().includes(typeLower),
+          )) ||
+        Boolean(motor.transmission?.toLowerCase().includes(typeLower));
     }
 
     return matchesSearch && matchesTransmission && matchesType;
   });
 
-  // Cut the motor data according to the active limit.
   const displayedMotors = filteredMotors.slice(0, visibleCount);
 
   return (
@@ -94,26 +115,27 @@ function RentMotorbikeContent() {
           maxWidthClass="max-w-4xl"
         />
 
-        {/* CATALOG GRID & LOAD MORE */}
-        {filteredMotors.length > 0 ? (
+        {/* CATALOG GRID */}
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[...Array(6)].map((_, i) => (
+              <div
+                key={i}
+                className="h-80 rounded-3xl bg-muted/30 animate-pulse border border-muted"
+              />
+            ))}
+          </div>
+        ) : filteredMotors.length > 0 ? (
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {displayedMotors.map((motor) => (
                 <CardMotorbike
-                  id={motor.id}
-                  key={motor.id}
-                  title={motor.title}
-                  transmission={motor.transmission}
-                  features={motor.features}
-                  pricePerDay={motor.pricePerDay}
-                  image={motor.image}
-                  type={motor.type}
-                  brand={motor.brand}
+                  key={motor._id || motor.id || motor.title}
+                  {...motor}
                 />
               ))}
             </div>
 
-            {/* REUSABLE LOAD MORE BUTTON */}
             <LoadMoreButton
               totalItems={filteredMotors.length}
               visibleCount={visibleCount}

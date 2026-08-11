@@ -4,10 +4,11 @@ import { motion } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
 import { Gauge, MessageCircle, ShieldCheck } from "lucide-react";
-import { Vehicle } from "@/data/motorBike-data";
+import { MotorbikeProps } from "@/lib/type";
 import { createWhatsAppLink } from "@/lib/whatsapp";
+import { urlFor } from "@/sanity/lib/client";
 
-type Props = Vehicle;
+type Props = MotorbikeProps;
 
 const CardMotorbike = (props: Props) => {
   const adminPhone = "6281234567890";
@@ -17,9 +18,18 @@ const CardMotorbike = (props: Props) => {
     title: props.title,
     price: `Rp ${props.pricePerDay.toLocaleString("id-ID")}/hari`,
   });
+
+  // Handle URL gambar baik string biasa maupun objek Sanity
+  const imageUrl =
+    typeof props.image === "string"
+      ? props.image
+      : props.image
+        ? urlFor(props.image).url()
+        : "/placeholder-motor.jpg";
+
   return (
     <motion.div
-      key={props.id}
+      key={props._id || props.id}
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       className="bg-background rounded-3xl overflow-hidden border border-muted shadow-sm hover:shadow-xl transition-all flex flex-col justify-between group"
@@ -27,16 +37,16 @@ const CardMotorbike = (props: Props) => {
       {/* IMAGE CONTAINER */}
       <div className="relative h-56 w-full overflow-hidden bg-muted/20">
         <Image
-          src={props.image}
+          src={imageUrl}
           alt={props.title}
           fill
           className="object-cover group-hover:scale-105 transition-transform duration-500"
         />
 
-        {/* TRANSMISSION BADGE */}
+        {/* BRAND BADGE */}
         <div className="absolute top-4 left-4">
           <span className="px-3 py-1 bg-primary/80 backdrop-blur-md text-white text-xs font-bold rounded-full">
-            {props.brand || "Unknown Brand"}
+            {props.brand || "Motor"}
           </span>
         </div>
       </div>
@@ -55,17 +65,19 @@ const CardMotorbike = (props: Props) => {
           </div>
 
           {/* FEATURES LIST */}
-          <div className="space-y-1.5 pt-1">
-            {props.features.map((feat, fIdx) => (
-              <div
-                key={fIdx}
-                className="flex items-center gap-2 text-xs text-primary/80 font-medium"
-              >
-                <ShieldCheck className="w-3.5 h-3.5 text-accent shrink-0" />
-                <span>{feat}</span>
-              </div>
-            ))}
-          </div>
+          {props.features && props.features.length > 0 && (
+            <div className="space-y-1.5 pt-1">
+              {props.features.map((feat, fIdx) => (
+                <div
+                  key={fIdx}
+                  className="flex items-center gap-2 text-xs text-primary/80 font-medium"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 text-accent shrink-0" />
+                  <span>{feat}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* PRICE & ACTION */}

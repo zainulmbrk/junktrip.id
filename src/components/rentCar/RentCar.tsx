@@ -3,11 +3,17 @@
 import { useState, useEffect, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { Car } from "lucide-react";
-import { VEHICLES } from "@/data/car-data";
+import { client, urlFor } from "@/sanity/lib/client";
+import { CarProps } from "@/lib/type";
 import CardVehicles from "../ui/CardVehicles";
 import CatalogHeader from "../ui/CatalogHeader";
 import CatalogFilterBar from "../ui/CatalogFilterBar";
 import LoadMoreButton from "../ui/LoadMoreButton";
+
+interface SanityCar extends Omit<CarProps, "image"> {
+  _id: string;
+  image: any;
+}
 
 const TRANSMISSION_OPTIONS = [
   { value: "all", label: "Semua Transmisi" },
@@ -20,43 +26,69 @@ const INITIAL_LIMIT = 9;
 function RentCarContent() {
   const searchParams = useSearchParams();
 
-  // Get the search query from the URL (if triggered from Hero Section)
+  // State for Sanity Data
+  const [cars, setCars] = useState<SanityCar[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+
+  // Get search params
   const initialQuery = searchParams.get("q") || "";
   const initialType = searchParams.get("type") || "";
 
   const [searchQuery, setSearchQuery] = useState(initialQuery);
   const [selectedTransmission, setSelectedTransmission] =
     useState<string>("all");
-
-  // State to control the number of motor vehicles displayed
   const [visibleCount, setVisibleCount] = useState(INITIAL_LIMIT);
 
-  // Synchronize the search keyword if the URL parameters change
+  // Fetch Data from Sanity
+  useEffect(() => {
+    async function fetchCars() {
+      try {
+        setLoading(true);
+        const query = `*[_type == "car"] | order(_createdAt desc) {
+          _id,
+          title,
+          brand,
+          pricePerDay,
+          transmission,
+          seats,
+          features,
+          image
+        }`;
+        const data = await client.fetch(query);
+        setCars(data);
+      } catch (error) {
+        console.error("Gagal mengambil data mobil dari Sanity:", error);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    fetchCars();
+  }, []);
+
+  // Synchronize URL query parameter
   useEffect(() => {
     setSearchQuery(initialQuery);
   }, [initialQuery]);
 
-  // Reset pagination to the initial limit if the search or filter changes
+  // Reset limit if filter changes
   useEffect(() => {
     setVisibleCount(INITIAL_LIMIT);
   }, [searchQuery, selectedTransmission, initialType]);
 
-  const carVehicles = VEHICLES.filter((v) => v.type === "mobil");
-
-  const filteredCars = carVehicles.filter((car) => {
-    // 1. Match Keyword (Search by Name/Brand)
+  // Filter data from Sanity
+  const filteredCars = cars.filter((car) => {
     const matchesSearch =
       car.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      car.brand?.toLowerCase().includes(searchQuery.toLowerCase());
+      (car.brand &&
+        car.brand.toLowerCase().includes(searchQuery.toLowerCase()));
 
-    // 2. Match Transmisi
     const matchesTransmission =
       selectedTransmission === "all" ||
       car.transmission.toLowerCase() === selectedTransmission.toLowerCase();
 
-    //3. Match the Service Type / Category from the Hero Section (e.g., 'lepas kunci', 'driver')
     let matchesType = true;
-    if (initialType) {
+    if (initialType && car.features) {
       const typeLower = initialType.toLowerCase().replace("-", " ");
       matchesType = car.features.some((feature) =>
         feature.toLowerCase().includes(typeLower),
@@ -66,7 +98,6 @@ function RentCarContent() {
     return matchesSearch && matchesTransmission && matchesType;
   });
 
-  // Cut the vehicles data according to the active limit.
   const displayedCars = filteredCars.slice(0, visibleCount);
 
   return (
@@ -90,27 +121,38 @@ function RentCarContent() {
           filterOptions={TRANSMISSION_OPTIONS}
         />
 
-        {/* CATALOG GRID & LOAD MORE */}
-        {filteredCars.length > 0 ? (
+        {/* LOADING STATE */}
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[...Array(6)].map((_, i) => (
+              <div
+                key={i}
+                className="h-96 rounded-3xl bg-muted/30 animate-pulse border border-muted"
+              />
+            ))}
+          </div>
+        ) : filteredCars.length > 0 ? (
+          /* CATALOG GRID & LOAD MORE */
           <>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {displayedCars.map((car) => (
                 <CardVehicles
-                  id={car.id}
-                  key={car.id}
+                  id={car._id}
+                  key={car._id}
                   title={car.title}
-                  image={car.image}
+                  image={
+                    car.image ? urlFor(car.image).url() : "/placeholder-car.jpg"
+                  }
                   pricePerDay={car.pricePerDay}
                   transmission={car.transmission}
                   features={car.features}
-                  type={car.type}
                   seats={car.seats}
                   brand={car.brand}
+                  type="mobil"
                 />
               ))}
             </div>
 
-            {/* REUSABLE LOAD MORE BUTTON */}
             <LoadMoreButton
               totalItems={filteredCars.length}
               visibleCount={visibleCount}
