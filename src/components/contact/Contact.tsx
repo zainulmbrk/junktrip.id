@@ -4,6 +4,11 @@ import { useState } from "react";
 import { Phone, Mail, MapPin, Clock, Send, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CatalogHeader from "@/components/ui/CatalogHeader";
+import {
+  ADMIN_PHONE,
+  createWhatsAppLink,
+  trackWhatsAppClick,
+} from "@/lib/whatsapp";
 
 export default function ContactComponent() {
   const [formData, setFormData] = useState({
@@ -15,17 +20,21 @@ export default function ContactComponent() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const phoneAdmin = "6281234567890";
 
-    const textMessage =
-      `Halo Admin *junktrip.id*, saya ingin bertanya:\n\n` +
-      `*Nama:* ${formData.name}\n` +
-      `*No HP:* ${formData.phone}\n` +
-      `*Layanan:* ${formData.service}\n` +
-      `*Pesan:* ${formData.message}`;
+    // 1. Log event to Google Analytics
+    trackWhatsAppClick(formData.service, `Form Kontak - ${formData.name}`);
 
-    const encodedText = encodeURIComponent(textMessage);
-    window.open(`https://wa.me/${phoneAdmin}?text=${encodedText}`, "_blank");
+    // 2. Message detail format
+    const customTitle = `${formData.name} (${formData.phone}) - ${formData.message}`;
+
+    // 3. Create WhatsApp URL using centralized helper
+    const waUrl = createWhatsAppLink({
+      category: formData.service,
+      title: customTitle,
+    });
+
+    // 4. Open WhatsApp link in a new tab
+    window.open(waUrl, "_blank");
   };
 
   return (
@@ -67,9 +76,7 @@ export default function ContactComponent() {
                   </div>
                   <div>
                     <p className="font-bold text-accent">WhatsApp & Telepon</p>
-                    <p className="text-muted/80 text-xs mt-1">
-                      +62 812-3456-7890
-                    </p>
+                    <p className="text-muted/80 text-xs mt-1">+{ADMIN_PHONE}</p>
                   </div>
                 </div>
 
@@ -100,7 +107,7 @@ export default function ContactComponent() {
             </div>
           </div>
 
-          {/* FORMULIR KIRIM PESAN VIA WA (KANAN) */}
+          {/* SEND FORM */}
           <div className="lg:col-span-7 bg-background p-8 rounded-3xl border border-muted shadow-lg">
             <h2 className="text-2xl font-bold text-primary mb-2">
               Kirim Pesan Layanan

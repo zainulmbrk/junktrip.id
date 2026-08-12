@@ -16,7 +16,7 @@ import {
 import { client } from "@/sanity/lib/client";
 import { ServiceProps, AdvantageProps } from "@/lib/type";
 
-// Mapping icon dari string Sanity ke Lucide Icon
+// Mapping icon from Sanity to Lucide icons
 const ICON_MAP: Record<string, LucideIcon> = {
   Compass,
   Car,

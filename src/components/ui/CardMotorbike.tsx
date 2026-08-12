@@ -5,21 +5,19 @@ import Link from "next/link";
 import Image from "next/image";
 import { Gauge, MessageCircle, ShieldCheck } from "lucide-react";
 import { MotorbikeProps } from "@/lib/type";
-import { createWhatsAppLink } from "@/lib/whatsapp";
+import { createWhatsAppLink, trackWhatsAppClick } from "@/lib/whatsapp";
 import { urlFor } from "@/sanity/lib/client";
 
 type Props = MotorbikeProps;
 
 const CardMotorbike = (props: Props) => {
-  const adminPhone = "6281234567890";
   const waUrl = createWhatsAppLink({
-    phone: adminPhone,
     category: "Sewa Motor",
     title: props.title,
     price: `Rp ${props.pricePerDay.toLocaleString("id-ID")}/hari`,
   });
 
-  // Handle URL gambar baik string biasa maupun objek Sanity
+  // Handle URL image based on whether it's a string or an object from Sanity
   const imageUrl =
     typeof props.image === "string"
       ? props.image
@@ -95,6 +93,7 @@ const CardMotorbike = (props: Props) => {
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => trackWhatsAppClick("Sewa Motor", props.title)}
             className="inline-flex items-center gap-2 px-3 py-2.5 bg-accent hover:bg-accent-hover text-primary font-bold text-xs rounded-xl transition-all shadow-sm active:scale-95"
           >
             <MessageCircle className="w-4 h-4" />

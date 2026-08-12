@@ -1,14 +1,12 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { MessageCircle, Sparkles, Compass } from "lucide-react";
-import { createWhatsAppLink } from "@/lib/whatsapp";
+import { MessageCircle, Sparkles } from "lucide-react";
+import { createWhatsAppLink, trackWhatsAppClick } from "@/lib/whatsapp";
 import Link from "next/link";
 
 export default function CTABanner() {
-  const adminPhone = "6281234567890";
   const waUrl = createWhatsAppLink({
-    phone: adminPhone,
     category: "Pertanyaan Umum",
     title: "Konsultasi Rencana Liburan / Sewa Armada",
   });
@@ -49,6 +47,12 @@ export default function CTABanner() {
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() =>
+                  trackWhatsAppClick(
+                    "Pertanyaan Umum",
+                    "Konsultasi Gratis (CTA Banner)",
+                  )
+                }
                 className="inline-flex items-center justify-center gap-3 px-8 py-4 bg-accent hover:bg-accent-hover text-primary font-bold text-sm rounded-2xl transition-all shadow-lg shadow-accent/20 active:scale-95"
               >
                 <MessageCircle className="w-5 h-5" />

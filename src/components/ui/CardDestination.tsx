@@ -3,29 +3,29 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { Star, Clock, MapPin, MessageCircle } from "lucide-react";
-import { createWhatsAppLink } from "@/lib/whatsapp";
+import { createWhatsAppLink, trackWhatsAppClick } from "@/lib/whatsapp";
 import { TourProps } from "@/lib/type";
 import { urlFor } from "@/sanity/lib/client";
 import Link from "next/link";
 
 const CardDestination = (props: TourProps) => {
-  const adminPhone = "6281234567890";
   const waUrl = createWhatsAppLink({
-    phone: adminPhone,
     category: "Wisata",
     title: props.title,
     price: `Rp ${props.price.toLocaleString("id-ID")}`,
     date: props.duration,
   });
 
-  const slugValue = typeof props.slug === "object" ? props.slug.current : props.slug;
+  const slugValue =
+    typeof props.slug === "object" ? props.slug.current : props.slug;
   const detailUrl = `/paket-wisata/${slugValue}`;
-  
-  const imageUrl = typeof props.image === "string" 
-    ? props.image 
-    : props.image 
-      ? urlFor(props.image).url() 
-      : "/placeholder-tour.jpg";
+
+  const imageUrl =
+    typeof props.image === "string"
+      ? props.image
+      : props.image
+        ? urlFor(props.image).url()
+        : "/placeholder-tour.jpg";
 
   return (
     <motion.div
@@ -35,7 +35,10 @@ const CardDestination = (props: TourProps) => {
       className="bg-background rounded-3xl overflow-hidden border border-muted shadow-sm hover:shadow-xl transition-all flex flex-col justify-between group"
     >
       {/* IMAGE CONTAINER */}
-      <Link href={detailUrl} className="relative h-60 w-full overflow-hidden block">
+      <Link
+        href={detailUrl}
+        className="relative h-60 w-full overflow-hidden block"
+      >
         <Image
           src={imageUrl}
           alt={props.title}
@@ -84,7 +87,9 @@ const CardDestination = (props: TourProps) => {
         {/* PRICE & ACTION */}
         <div className="pt-4 border-t border-muted flex items-center justify-between gap-2">
           <div>
-            <span className="text-xs text-muted-foreground block">Mulai dari</span>
+            <span className="text-xs text-muted-foreground block">
+              Mulai dari
+            </span>
             <span className="text-lg font-extrabold text-primary">
               Rp {props.price.toLocaleString("id-ID")}
             </span>
@@ -93,6 +98,8 @@ const CardDestination = (props: TourProps) => {
           <Link
             href={waUrl}
             target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackWhatsAppClick("Wisata", props.title)}
             className="flex gap-2 py-2.5 px-3 bg-accent hover:bg-accent-hover text-primary font-bold text-xs rounded-xl transition-all shadow-sm active:scale-95"
           >
             <MessageCircle className="w-4 h-4" />

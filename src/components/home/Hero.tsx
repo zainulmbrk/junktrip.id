@@ -49,7 +49,7 @@ export default function Hero() {
     router.push(targetUrl);
   };
 
-  // Helper untuk menentukan Ikon Input berdasarkan Tab
+  // Helper for the icon inside the input field based on the active tab
   const renderInputIcon = () => {
     switch (activeTab) {
       case "car":
@@ -67,7 +67,7 @@ export default function Hero() {
     }
   };
 
-  // Helper untuk menentukan Placeholder Input berdasarkan Tab
+  // Helper for determining the input placeholder based on the active tab
   const getPlaceholder = () => {
     switch (activeTab) {
       case "car":

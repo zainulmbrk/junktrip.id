@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { TourProps } from "@/lib/type";
 import { urlFor } from "@/sanity/lib/client";
-import { createWhatsAppLink } from "@/lib/whatsapp";
+import { createWhatsAppLink, trackWhatsAppClick } from "@/lib/whatsapp";
 import {
   MapPinIcon,
   ClockIcon,
@@ -29,8 +29,6 @@ interface TourDetailProps {
 }
 
 export default function TourDetail({ tour }: TourDetailProps) {
-  const adminPhone = "6281234567890";
-
   // State for choosing packet
   const categories = tour.priceTable?.categories || [];
   const rows = tour.priceTable?.rows || [];
@@ -50,7 +48,6 @@ export default function TourDetail({ tour }: TourDetailProps) {
     : tour.title;
 
   const waUrl = createWhatsAppLink({
-    phone: adminPhone,
     category: "Paket Wisata",
     title: waMessageTitle,
     price: `Rp ${activePrice.toLocaleString("id-ID")}`,
@@ -447,6 +444,9 @@ export default function TourDetail({ tour }: TourDetailProps) {
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() =>
+                  trackWhatsAppClick("Paket Wisata", waMessageTitle)
+                }
                 className="w-full inline-flex items-center justify-center gap-2 py-3.5 px-6 bg-accent hover:bg-accent-hover text-primary font-bold text-sm rounded-2xl transition-all shadow-md active:scale-95"
               >
                 <MessageCircleIcon className="w-5 h-5" />

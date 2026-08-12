@@ -3,16 +3,14 @@
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { Gauge, Check, MessageCircle, ArmchairIcon } from "lucide-react";
-import { createWhatsAppLink } from "@/lib/whatsapp";
+import { createWhatsAppLink, trackWhatsAppClick } from "@/lib/whatsapp";
 import Link from "next/link";
 import { CarProps } from "@/lib/type";
 
 type Props = CarProps;
 
 const CardVehicles = (props: Props) => {
-  const adminPhone = "6281234567890";
   const waUrl = createWhatsAppLink({
-    phone: adminPhone,
     category: "Sewa Mobil",
     title: props.title,
     price: `Rp ${props.pricePerDay.toLocaleString("id-ID")}/hari`,
@@ -95,6 +93,8 @@ const CardVehicles = (props: Props) => {
           <Link
             href={waUrl}
             target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackWhatsAppClick("Sewa Mobil", props.title)}
             className="flex gap-2 py-2.5 px-3 bg-accent hover:bg-accent-hover text-primary font-bold text-xs rounded-xl transition-all shadow-sm active:scale-95"
           >
             <MessageCircle className="w-4 h-4" />
