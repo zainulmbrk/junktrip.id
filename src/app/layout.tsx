@@ -32,7 +32,7 @@ export default function RootLayout({
         <Footer />
 
         {/* Google Analytics Integrasi */}
-        {gaId && <GoogleAnalytics gaId={gaId} />}
+        <GoogleAnalytics gaId={gaId} />
       </body>
     </html>
   );
