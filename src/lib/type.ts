@@ -92,3 +92,19 @@ export interface AdvantageProps {
   description: string;
   iconName?: string;
 }
+
+export interface TermsProps {
+  _id: string;
+  title: string;
+  icon?: string;
+  items: string[];
+  order?: number;
+}
+
+export interface HowToOrderProps {
+  _id: string;
+  stepNumber: number;
+  title: string;
+  description: string;
+  icon?: string;
+}

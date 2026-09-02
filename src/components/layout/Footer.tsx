@@ -20,8 +20,9 @@ export default function Footer() {
             <div className="flex space-x-3 pt-2">
               {/* Instagram */}
               <Link
-                href="#"
+                href="https://www.instagram.com/farajullah/"
                 aria-label="Instagram"
+                target="_blank"
                 className="w-9 h-9 rounded-full bg-secondary/30 flex items-center justify-center text-white hover:text-accent hover:bg-secondary/50 transition-colors"
               >
                 <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
@@ -82,17 +83,26 @@ export default function Footer() {
             </h3>
             <ul className="space-y-2 text-sm text-muted">
               <li>
-                <Link href="#" className="hover:text-accent transition-colors">
+                <Link
+                  href="/terms"
+                  className="hover:text-accent transition-colors"
+                >
                   Syarat & Ketentuan Sewa
                 </Link>
               </li>
               <li>
-                <Link href="#" className="hover:text-accent transition-colors">
+                <Link
+                  href="/how-to-order"
+                  className="hover:text-accent transition-colors"
+                >
                   Cara Pemesanan
                 </Link>
               </li>
               <li>
-                <Link href="#" className="hover:text-accent transition-colors">
+                <Link
+                  href="faq"
+                  className="hover:text-accent transition-colors"
+                >
                   FAQ (Tanya Jawab)
                 </Link>
               </li>
@@ -107,15 +117,18 @@ export default function Footer() {
             <ul className="space-y-3 text-sm text-muted">
               <li className="flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-accent shrink-0 mt-0.5" />
-                <span>Jl. Raya Wisata No. 88, Indonesia</span>
+                <span>
+                  Jl. Dakota, Rembiga, Kec. Selaparang, Kota Mataram, Nusa
+                  Tenggara Bar. 83126
+                </span>
               </li>
               <li className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-accent shrink-0" />
-                <span>+62 812-3456-7890</span>
+                <span>+6287839761812</span>
               </li>
               <li className="flex items-center gap-3">
                 <Mail className="w-4 h-4 text-accent shrink-0" />
-                <span>halo@junktrip.id</span>
+                <span>service.junktrip@gmail.com</span>
               </li>
             </ul>
           </div>
@@ -124,7 +137,7 @@ export default function Footer() {
         {/* COPYRIGHT */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-muted/70">
           <p>© {new Date().getFullYear()} junktrip.id. All rights reserved.</p>
-          <p className="mt-2 sm:mt-0">Dibuat dengan Next.js & Tailwind CSS</p>
+          <p className="mt-2 sm:mt-0">Built for unforgettable journeys.</p>
         </div>
       </div>
     </footer>

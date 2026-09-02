@@ -1,6 +1,6 @@
 import { sendGAEvent } from "@next/third-parties/google";
 
-export const ADMIN_PHONE = "081212929511";
+export const ADMIN_PHONE = "087839761812";
 
 interface WhatsAppParams {
   phone?: string;
