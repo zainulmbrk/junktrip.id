@@ -1,0 +1,766 @@
+/**
+ * Definisi semua resource yang bisa dikelola lewat dashboard.
+ * File ini dipakai oleh server (validasi) DAN client (form), jadi
+ * JANGAN import apa pun yang khusus server di sini.
+ */
+
+export type AnyDoc = Record<string, any>;
+export type FormValues = Record<string, any>;
+
+export type Option = { value: string; label: string };
+
+export type FieldType =
+  | "string"
+  | "text"
+  | "number"
+  | "select"
+  | "lines" // array string, satu poin per baris
+  | "image"
+  | "gallery"
+  | "slug"
+  | "priceTable"
+  | "itinerary";
+
+export interface FieldDef {
+  name: string;
+  label: string;
+  type: FieldType;
+  required?: boolean;
+  help?: string;
+  placeholder?: string;
+  options?: Option[]; // select
+  suggestions?: string[]; // string -> datalist
+  min?: number;
+  max?: number;
+  step?: number;
+  rows?: number; // text
+  default?: unknown;
+  prefix?: string; // number, misal "Rp"
+  half?: boolean; // lebar setengah di layar besar
+  autoNumber?: boolean; // isi otomatis (urutan terakhir + 1) untuk data baru
+}
+
+export interface ResourceDef {
+  key: string; // dipakai di URL dashboard
+  type: string; // _type di Sanity
+  label: string;
+  singular: string;
+  group: "Katalog" | "Konten Beranda" | "Halaman Informasi";
+  description: string;
+  orderBy: string; // klausa GROQ order()
+  publicPath?: string;
+  fields: FieldDef[];
+  titleOf: (doc: AnyDoc) => string;
+  subtitleOf?: (doc: AnyDoc) => string;
+}
+
+const rp = (n: unknown) =>
+  `Rp ${Number(n ?? 0).toLocaleString("id-ID")}`;
+
+const join = (parts: Array<string | null | undefined | false>) =>
+  parts.filter(Boolean).join(" · ");
+
+const ICONS_SERVICE: Option[] = [
+  { value: "Compass", label: "Compass (tour)" },
+  { value: "Car", label: "Car (mobil)" },
+  { value: "Bike", label: "Bike (motor)" },
+  { value: "ShieldCheck", label: "ShieldCheck (aman)" },
+  { value: "Tag", label: "Tag (harga)" },
+  { value: "Clock", label: "Clock (waktu)" },
+];
+
+const TRANSMISSION: Option[] = [
+  { value: "Automatic", label: "Automatic (Matic)" },
+  { value: "Manual", label: "Manual" },
+];
+
+export const RESOURCES: ResourceDef[] = [
+  // ---------------------------------------------------------------- KATALOG
+  {
+    key: "paket-wisata",
+    type: "tour",
+    label: "Paket Wisata",
+    singular: "paket wisata",
+    group: "Katalog",
+    description: "Open trip, private trip, honeymoon, dan paket lainnya.",
+    orderBy: "_createdAt desc",
+    publicPath: "/paket-wisata",
+    titleOf: (d) => d.title ?? "(tanpa judul)",
+    subtitleOf: (d) =>
+      join([
+        d.location,
+        d.duration,
+        d.price != null && `mulai ${rp(d.price)}`,
+      ]),
+    fields: [
+      {
+        name: "title",
+        label: "Nama Paket Wisata",
+        type: "string",
+        required: true,
+        placeholder: "Labuan Bajo 3 Hari 2 Malam",
+      },
+      {
+        name: "slug",
+        label: "Slug (URL)",
+        type: "slug",
+        required: true,
+        help: "Alamat halaman: /paket-wisata/<slug>. Sebaiknya tidak diubah setelah link dibagikan.",
+      },
+      {
+        name: "badge",
+        label: "Badge",
+        type: "string",
+        half: true,
+        placeholder: "Terpopuler / Open Trip",
+      },
+      {
+        name: "location",
+        label: "Lokasi Destinasi",
+        type: "string",
+        required: true,
+        half: true,
+        placeholder: "Labuan Bajo, NTT",
+      },
+      {
+        name: "duration",
+        label: "Durasi",
+        type: "string",
+        required: true,
+        half: true,
+        placeholder: "3 Hari 2 Malam",
+        help: 'Untuk day trip tulis "1 Hari" — filter durasi di web membaca teks ini.',
+      },
+      {
+        name: "price",
+        label: "Harga Mulai Dari",
+        type: "number",
+        required: true,
+        half: true,
+        prefix: "Rp",
+        min: 0,
+        step: 1000,
+        help: "Tampil di kartu paket dan jadi harga awal di halaman detail.",
+      },
+      {
+        name: "rating",
+        label: "Rating (1-5)",
+        type: "number",
+        half: true,
+        min: 1,
+        max: 5,
+        step: 0.1,
+        default: 5,
+      },
+      {
+        name: "image",
+        label: "Foto Sampul Utama",
+        type: "image",
+        required: true,
+      },
+      {
+        name: "description",
+        label: "Tentang Paket Wisata Ini",
+        type: "text",
+        rows: 5,
+      },
+      {
+        name: "highlights",
+        label: "Daya Tarik Utama",
+        type: "lines",
+        help: "Satu poin per baris.",
+      },
+      {
+        name: "includes",
+        label: "Sudah Termasuk",
+        type: "lines",
+        help: "Satu poin per baris.",
+      },
+      {
+        name: "excludes",
+        label: "Belum Termasuk",
+        type: "lines",
+        help: "Satu poin per baris.",
+      },
+      { name: "gallery", label: "Galeri Foto", type: "gallery" },
+      {
+        name: "priceTable",
+        label: "Daftar Harga (per jumlah peserta / hotel)",
+        type: "priceTable",
+      },
+      {
+        name: "itinerary",
+        label: "Rencana Perjalanan (Itinerary)",
+        type: "itinerary",
+      },
+    ],
+  },
+  {
+    key: "sewa-mobil",
+    type: "car",
+    label: "Sewa Mobil",
+    singular: "mobil",
+    group: "Katalog",
+    description: "Armada mobil untuk disewa harian.",
+    orderBy: "_createdAt desc",
+    publicPath: "/sewa-mobil",
+    titleOf: (d) => d.title ?? "(tanpa nama)",
+    subtitleOf: (d) =>
+      join([
+        d.brand,
+        d.transmission,
+        d.seats && `${d.seats} kursi`,
+        d.pricePerDay != null && `${rp(d.pricePerDay)}/hari`,
+      ]),
+    fields: [
+      {
+        name: "title",
+        label: "Nama Mobil",
+        type: "string",
+        required: true,
+        placeholder: "Toyota Avanza 2023",
+      },
+      {
+        name: "brand",
+        label: "Brand / Merek",
+        type: "string",
+        half: true,
+        placeholder: "Toyota",
+      },
+      {
+        name: "pricePerDay",
+        label: "Harga per Hari",
+        type: "number",
+        required: true,
+        half: true,
+        prefix: "Rp",
+        min: 0,
+        step: 1000,
+      },
+      {
+        name: "transmission",
+        label: "Transmisi",
+        type: "select",
+        required: true,
+        half: true,
+        options: TRANSMISSION,
+      },
+      {
+        name: "seats",
+        label: "Jumlah Kursi",
+        type: "number",
+        half: true,
+        min: 1,
+        step: 1,
+      },
+      {
+        name: "features",
+        label: "Fitur / Fasilitas",
+        type: "lines",
+        help: 'Satu poin per baris. Filter "Tipe Layanan" di beranda mencari kata: lepas kunci, dengan driver, vip — tulis salah satunya bila relevan.',
+      },
+      { name: "image", label: "Foto Mobil", type: "image", required: true },
+    ],
+  },
+  {
+    key: "sewa-motor",
+    type: "motorbike",
+    label: "Sewa Motor",
+    singular: "motor",
+    group: "Katalog",
+    description: "Armada motor untuk disewa harian.",
+    orderBy: "_createdAt desc",
+    publicPath: "/sewa-motor",
+    titleOf: (d) => d.title ?? "(tanpa nama)",
+    subtitleOf: (d) =>
+      join([
+        d.brand,
+        d.transmission,
+        d.pricePerDay != null && `${rp(d.pricePerDay)}/hari`,
+      ]),
+    fields: [
+      {
+        name: "title",
+        label: "Nama Motor",
+        type: "string",
+        required: true,
+        placeholder: "Yamaha NMAX 155",
+      },
+      {
+        name: "brand",
+        label: "Brand / Merek",
+        type: "string",
+        half: true,
+        placeholder: "Yamaha",
+      },
+      {
+        name: "pricePerDay",
+        label: "Harga per Hari",
+        type: "number",
+        required: true,
+        half: true,
+        prefix: "Rp",
+        min: 0,
+        step: 1000,
+      },
+      {
+        name: "transmission",
+        label: "Transmisi",
+        type: "select",
+        required: true,
+        options: [
+          { value: "Automatic", label: "Automatic (Matic)" },
+          { value: "Manual", label: "Manual / Kopling" },
+        ],
+      },
+      {
+        name: "features",
+        label: "Fasilitas",
+        type: "lines",
+        help: 'Satu poin per baris (Helm, Jas Hujan, dll). Filter "Tipe Motor" di beranda mencari kata: big scooter, automatic, manual.',
+      },
+      { name: "image", label: "Foto Motor", type: "image", required: true },
+    ],
+  },
+
+  // -------------------------------------------------------- KONTEN BERANDA
+  {
+    key: "testimoni",
+    type: "testimonial",
+    label: "Testimoni",
+    singular: "testimoni",
+    group: "Konten Beranda",
+    description: "Beranda menampilkan 6 testimoni terbaru.",
+    orderBy: "_createdAt desc",
+    titleOf: (d) => d.name ?? "(tanpa nama)",
+    subtitleOf: (d) =>
+      join([d.role, d.rating && `★ ${d.rating}`, d.review?.slice(0, 80)]),
+    fields: [
+      {
+        name: "name",
+        label: "Nama Pelanggan",
+        type: "string",
+        required: true,
+        half: true,
+      },
+      {
+        name: "role",
+        label: "Kota / Profesi",
+        type: "string",
+        half: true,
+        placeholder: "Jakarta, Tourist",
+      },
+      {
+        name: "review",
+        label: "Isi Ulasan",
+        type: "text",
+        required: true,
+        rows: 4,
+      },
+      {
+        name: "rating",
+        label: "Rating (1-5)",
+        type: "number",
+        half: true,
+        min: 1,
+        max: 5,
+        step: 1,
+        default: 5,
+      },
+      { name: "avatar", label: "Foto Pelanggan", type: "image" },
+    ],
+  },
+  {
+    key: "layanan",
+    type: "service",
+    label: "Layanan Utama",
+    singular: "layanan",
+    group: "Konten Beranda",
+    description: "Kartu layanan di bagian tengah beranda.",
+    orderBy: "order asc",
+    titleOf: (d) => d.title ?? "(tanpa judul)",
+    subtitleOf: (d) => join([d.badge, d.linkUrl]),
+    fields: [
+      {
+        name: "title",
+        label: "Judul Layanan",
+        type: "string",
+        required: true,
+      },
+      {
+        name: "badge",
+        label: "Badge",
+        type: "string",
+        half: true,
+        placeholder: "Populer / Lengkap / Praktis",
+      },
+      {
+        name: "iconName",
+        label: "Icon",
+        type: "select",
+        half: true,
+        options: ICONS_SERVICE,
+        default: "Compass",
+      },
+      {
+        name: "description",
+        label: "Deskripsi Singkat",
+        type: "text",
+        required: true,
+        rows: 3,
+      },
+      {
+        name: "linkUrl",
+        label: "Link Tujuan",
+        type: "string",
+        required: true,
+        half: true,
+        suggestions: ["/paket-wisata", "/sewa-mobil", "/sewa-motor"],
+        placeholder: "/paket-wisata",
+      },
+      {
+        name: "order",
+        label: "Urutan Tampil",
+        type: "number",
+        half: true,
+        step: 1,
+        autoNumber: true,
+        default: 1,
+      },
+    ],
+  },
+  {
+    key: "keunggulan",
+    type: "advantage",
+    label: "Keunggulan",
+    singular: "keunggulan",
+    group: "Konten Beranda",
+    description: 'Panel biru "Kenapa pilih kami" di beranda.',
+    orderBy: "order asc",
+    titleOf: (d) => d.title ?? "(tanpa judul)",
+    subtitleOf: (d) => d.description?.slice(0, 90) ?? "",
+    fields: [
+      {
+        name: "title",
+        label: "Judul Keunggulan",
+        type: "string",
+        required: true,
+      },
+      {
+        name: "iconName",
+        label: "Icon",
+        type: "select",
+        half: true,
+        options: ICONS_SERVICE,
+        default: "ShieldCheck",
+      },
+      {
+        name: "order",
+        label: "Urutan Tampil",
+        type: "number",
+        half: true,
+        step: 1,
+        autoNumber: true,
+        default: 1,
+      },
+      {
+        name: "description",
+        label: "Deskripsi Singkat",
+        type: "text",
+        required: true,
+        rows: 2,
+      },
+    ],
+  },
+
+  // ------------------------------------------------------ HALAMAN INFORMASI
+  {
+    key: "faq",
+    type: "faq",
+    label: "FAQ",
+    singular: "FAQ",
+    group: "Halaman Informasi",
+    description: "Tampil di beranda dan halaman /faq.",
+    orderBy: "order asc",
+    publicPath: "/faq",
+    titleOf: (d) => d.question ?? "(tanpa pertanyaan)",
+    subtitleOf: (d) => d.answer?.slice(0, 100) ?? "",
+    fields: [
+      {
+        name: "question",
+        label: "Pertanyaan",
+        type: "string",
+        required: true,
+      },
+      {
+        name: "answer",
+        label: "Jawaban",
+        type: "text",
+        required: true,
+        rows: 5,
+      },
+      {
+        name: "order",
+        label: "Urutan Tampil",
+        type: "number",
+        half: true,
+        step: 1,
+        autoNumber: true,
+        default: 1,
+      },
+    ],
+  },
+  {
+    key: "syarat-ketentuan",
+    type: "terms",
+    label: "Syarat & Ketentuan",
+    singular: "kelompok syarat",
+    group: "Halaman Informasi",
+    description: "Tiap kelompok punya judul dan daftar poin.",
+    orderBy: "order asc",
+    publicPath: "/terms",
+    titleOf: (d) => d.title ?? "(tanpa judul)",
+    subtitleOf: (d) => `${d.items?.length ?? 0} poin`,
+    fields: [
+      {
+        name: "title",
+        label: "Judul Kelompok",
+        type: "string",
+        required: true,
+        placeholder: "Persyaratan Identitas",
+      },
+      {
+        name: "iconName",
+        label: "Icon",
+        type: "select",
+        half: true,
+        default: "ShieldCheck",
+        options: [
+          { value: "ShieldCheck", label: "ShieldCheck" },
+          { value: "FileText", label: "FileText" },
+          { value: "AlertCircle", label: "AlertCircle" },
+        ],
+      },
+      {
+        name: "order",
+        label: "Urutan Tampil",
+        type: "number",
+        half: true,
+        step: 1,
+        autoNumber: true,
+        default: 1,
+      },
+      {
+        name: "items",
+        label: "Daftar Poin Ketentuan",
+        type: "lines",
+        required: true,
+        help: "Satu poin per baris.",
+      },
+    ],
+  },
+  {
+    key: "cara-pemesanan",
+    type: "howToOrder",
+    label: "Cara Pemesanan",
+    singular: "langkah",
+    group: "Halaman Informasi",
+    description: "Langkah-langkah pemesanan di halaman /how-to-order.",
+    orderBy: "stepNumber asc",
+    publicPath: "/how-to-order",
+    titleOf: (d) => `${d.stepNumber ?? "?"}. ${d.title ?? "(tanpa judul)"}`,
+    subtitleOf: (d) => d.description?.slice(0, 100) ?? "",
+    fields: [
+      {
+        name: "stepNumber",
+        label: "Nomor Langkah",
+        type: "number",
+        required: true,
+        half: true,
+        min: 1,
+        step: 1,
+        autoNumber: true,
+      },
+      {
+        name: "iconName",
+        label: "Icon",
+        type: "select",
+        half: true,
+        default: "Search",
+        options: [
+          { value: "Search", label: "Search" },
+          { value: "MessageSquare", label: "MessageSquare" },
+          { value: "CalendarCheck", label: "CalendarCheck" },
+          { value: "Car", label: "Car" },
+        ],
+      },
+      {
+        name: "title",
+        label: "Judul Langkah",
+        type: "string",
+        required: true,
+        placeholder: "Pilih Armada / Paket",
+      },
+      {
+        name: "description",
+        label: "Deskripsi Penjelasan",
+        type: "text",
+        required: true,
+        rows: 3,
+      },
+    ],
+  },
+];
+
+export function getResource(key: string): ResourceDef | undefined {
+  return RESOURCES.find((r) => r.key === key);
+}
+
+export function getResourceByType(type: string): ResourceDef | undefined {
+  return RESOURCES.find((r) => r.type === type);
+}
+
+// ------------------------------------------------------------------ helpers
+
+export function slugify(input: string): string {
+  return input
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 96);
+}
+
+export const uid = () =>
+  Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+
+const toLines = (v: unknown): string =>
+  Array.isArray(v) ? v.join("\n") : typeof v === "string" ? v : "";
+
+export const linesToArray = (v: unknown): string[] =>
+  (Array.isArray(v) ? v.map(String) : String(v ?? "").split("\n"))
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+export type PriceTableState = {
+  subNote: string;
+  categories: string[];
+  rows: Array<{ _key: string; paxRange: string; prices: string[] }>;
+};
+
+export type ItineraryState = Array<{
+  _key: string;
+  day: string;
+  title: string;
+  activities: string; // satu kegiatan per baris
+}>;
+
+/** Dokumen Sanity -> nilai state form. */
+export function initialValues(
+  def: ResourceDef,
+  doc?: AnyDoc | null,
+  autoNumbers: Record<string, number> = {},
+): FormValues {
+  const v: FormValues = {};
+  for (const f of def.fields) {
+    const raw = doc?.[f.name];
+    switch (f.type) {
+      case "slug":
+        v[f.name] = raw?.current ?? "";
+        break;
+      case "lines":
+        v[f.name] = toLines(raw);
+        break;
+      case "image":
+        v[f.name] = raw ?? null;
+        break;
+      case "gallery":
+        v[f.name] = Array.isArray(raw) ? raw : [];
+        break;
+      case "priceTable": {
+        const categories: string[] = Array.isArray(raw?.categories)
+          ? raw.categories
+          : [];
+        const state: PriceTableState = {
+          subNote: raw?.subNote ?? "",
+          categories,
+          // samakan panjang harga dengan jumlah kolom (data lama dari Studio bisa tidak sinkron)
+          rows: Array.isArray(raw?.rows)
+            ? raw.rows.map((r: AnyDoc) => {
+                const prices: string[] = (
+                  Array.isArray(r.prices) ? r.prices : []
+                ).map((p: unknown) => (p == null ? "" : String(p)));
+                return {
+                  _key: r._key ?? uid(),
+                  paxRange: r.paxRange ?? "",
+                  prices: categories.map((_, i) => prices[i] ?? ""),
+                };
+              })
+            : [],
+        };
+        v[f.name] = state;
+        break;
+      }
+      case "itinerary": {
+        const state: ItineraryState = Array.isArray(raw)
+          ? raw.map((d: AnyDoc) => ({
+              _key: d._key ?? uid(),
+              day: d.day ?? "",
+              title: d.title ?? "",
+              activities: toLines(d.activities),
+            }))
+          : [];
+        v[f.name] = state;
+        break;
+      }
+      case "number":
+        if (doc) v[f.name] = raw ?? "";
+        else v[f.name] = autoNumbers[f.name] ?? f.default ?? "";
+        break;
+      default:
+        v[f.name] = doc ? (raw ?? "") : (f.default ?? "");
+    }
+  }
+  return v;
+}
+
+/** State form -> payload JSON yang dikirim ke API. */
+export function toPayload(def: ResourceDef, values: FormValues): FormValues {
+  const out: FormValues = {};
+  for (const f of def.fields) {
+    const v = values[f.name];
+    switch (f.type) {
+      case "lines":
+        out[f.name] = linesToArray(v);
+        break;
+      case "number":
+        out[f.name] = v === "" || v == null ? null : Number(v);
+        break;
+      case "priceTable": {
+        const s = v as PriceTableState;
+        out[f.name] = {
+          subNote: s.subNote,
+          categories: s.categories,
+          rows: s.rows.map((r) => ({
+            _key: r._key,
+            paxRange: r.paxRange,
+            prices: r.prices.map((p) => (p === "" ? null : Number(p))),
+          })),
+        };
+        break;
+      }
+      case "itinerary":
+        out[f.name] = (v as ItineraryState).map((d) => ({
+          _key: d._key,
+          day: d.day,
+          title: d.title,
+          activities: linesToArray(d.activities),
+        }));
+        break;
+      default:
+        out[f.name] = v;
+    }
+  }
+  return out;
+}
