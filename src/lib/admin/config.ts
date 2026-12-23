@@ -51,6 +51,11 @@ export interface ResourceDef {
   label: string;
   singular: string;
   group: "Katalog" | "Blog" | "Konten Beranda" | "Halaman Informasi";
+  /**
+   * Dokumen tunggal (hanya satu di seluruh website, mis. Hero beranda).
+   * Tidak punya daftar/tambah/hapus: dashboard langsung membuka form edit.
+   */
+  singleton?: { id: string };
   description: string;
   orderBy: string; // klausa GROQ order()
   publicPath?: string;
@@ -458,6 +463,86 @@ export const RESOURCES: ResourceDef[] = [
   },
 
   // -------------------------------------------------------- KONTEN BERANDA
+  {
+    key: "hero",
+    type: "heroSection",
+    label: "Hero Beranda",
+    singular: "Hero",
+    group: "Konten Beranda",
+    singleton: { id: "heroSection" },
+    description:
+      "Bagian paling atas halaman beranda: judul, deskripsi, angka statistik, dan gambar latar.",
+    orderBy: "_id",
+    publicPath: "/",
+    revalidate: [{ path: "/" }],
+    titleOf: (d) => d.titleBefore ?? "Hero Beranda",
+    fields: [
+      {
+        name: "badge",
+        label: "Label Kecil (di atas judul)",
+        type: "string",
+        maxLength: 60,
+        default: "Jelajahi Keindahan Indonesia",
+        help: "Teks pendek dalam kapsul kuning. Kosongkan untuk menyembunyikan.",
+      },
+      {
+        name: "titleBefore",
+        label: "Judul Utama",
+        type: "string",
+        required: true,
+        maxLength: 80,
+        default: "Liburan Tanpa Ribet Bersama",
+        help: "Bagian judul yang berwarna putih.",
+      },
+      {
+        name: "titleHighlight",
+        label: "Kata yang Disorot (warna kuning)",
+        type: "string",
+        maxLength: 40,
+        default: "junktrip.id",
+        help: "Tampil di belakang judul utama, dengan garis bawah. Boleh dikosongkan.",
+      },
+      {
+        name: "description",
+        label: "Deskripsi",
+        type: "text",
+        required: true,
+        rows: 3,
+        maxLength: 300,
+        default:
+          "Paket tour pilihan, rental mobil nyaman, hingga sewa motor harian. Semua kebutuhan tripmu ada di sini dengan proses booking cepat via WhatsApp.",
+      },
+      {
+        name: "backgroundImage",
+        label: "Gambar Latar",
+        type: "image",
+        help: "Disarankan landscape, lebar minimal 1600 px. Kosong = memakai gambar bawaan website.",
+      },
+      {
+        name: "backgroundAlt",
+        label: "Deskripsi Gambar Latar",
+        type: "string",
+        maxLength: 150,
+        default: "junktrip.id travel background",
+        help: "Untuk pembaca layar dan SEO.",
+      },
+      { name: "stat1Value", label: "Angka 1", type: "string", maxLength: 12, half: true, default: "50+" },
+      { name: "stat1Label", label: "Keterangan 1", type: "string", maxLength: 40, half: true, default: "Destinasi Tour" },
+      { name: "stat2Value", label: "Angka 2", type: "string", maxLength: 12, half: true, default: "100+" },
+      { name: "stat2Label", label: "Keterangan 2", type: "string", maxLength: 40, half: true, default: "Armada Ready" },
+      { name: "stat3Value", label: "Angka 3", type: "string", maxLength: 12, half: true, default: "24/7" },
+      {
+        name: "stat3Label",
+        label: "Keterangan 3",
+        type: "string",
+        maxLength: 40,
+        half: true,
+        default: "Layanan WA Admin",
+        help: "Angka + keterangan yang dikosongkan tidak ditampilkan.",
+      },
+    ],
+  },
+
   {
     key: "testimoni",
     type: "testimonial",

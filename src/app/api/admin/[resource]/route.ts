@@ -16,6 +16,9 @@ export async function POST(req: Request, { params }: Ctx) {
   const { resource } = await params;
   const def = getResource(resource);
   if (!def) return json({ error: "Resource tidak ditemukan." }, 404);
+  if (def.singleton) {
+    return json({ error: "Data ini hanya satu, tidak bisa ditambah." }, 400);
+  }
 
   const body = await req.json().catch(() => null);
   if (!body || typeof body.values !== "object" || body.values === null) {

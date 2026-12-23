@@ -18,6 +18,9 @@ export async function PUT(req: Request, { params }: Ctx) {
   if (!def || !isValidDocId(id)) {
     return json({ error: "Data tidak ditemukan." }, 404);
   }
+  if (def.singleton && id !== def.singleton.id) {
+    return json({ error: "Data tidak ditemukan." }, 404);
+  }
 
   const body = await req.json().catch(() => null);
   if (!body || typeof body.values !== "object" || body.values === null) {
@@ -32,11 +35,16 @@ export async function PUT(req: Request, { params }: Ctx) {
   try {
     const client = getWriteClient();
 
-    const exists = await client.fetch<number>(
-      `count(*[_id == $id && _type == $type])`,
-      { id, type: def.type },
-    );
-    if (!exists) return json({ error: "Data tidak ditemukan." }, 404);
+    if (def.singleton) {
+      // pertama kali disimpan: buat dokumennya dulu
+      await client.createIfNotExists({ _id: id, _type: def.type });
+    } else {
+      const exists = await client.fetch<number>(
+        `count(*[_id == $id && _type == $type])`,
+        { id, type: def.type },
+      );
+      if (!exists) return json({ error: "Data tidak ditemukan." }, 404);
+    }
 
     const slug = (set.slug as { current?: string } | undefined)?.current;
     if (slug) {
@@ -76,6 +84,9 @@ export async function DELETE(req: Request, { params }: Ctx) {
   const def = getResource(resource);
   if (!def || !isValidDocId(id)) {
     return json({ error: "Data tidak ditemukan." }, 404);
+  }
+  if (def.singleton) {
+    return json({ error: "Data ini tidak bisa dihapus, hanya bisa diubah." }, 400);
   }
 
   try {

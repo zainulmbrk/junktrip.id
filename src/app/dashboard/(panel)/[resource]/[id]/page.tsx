@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { getResource, type AnyDoc } from "@/lib/admin/config";
 import { getWriteClient } from "@/lib/admin/sanity-write";
 import { isValidDocId } from "@/lib/admin/api";
@@ -14,6 +14,7 @@ export default async function ResourceEditPage({
   const { resource, id } = await params;
   const def = getResource(resource);
   if (!def) notFound();
+  if (def.singleton) redirect(`/dashboard/${def.key}`);
 
   const client = getWriteClient();
 
@@ -29,7 +30,13 @@ export default async function ResourceEditPage({
       );
       autoNumbers[f.name] = (max ?? 0) + 1;
     }
-    return <ResourceForm resourceKey={def.key} doc={null} autoNumbers={autoNumbers} />;
+    return (
+      <ResourceForm
+        resourceKey={def.key}
+        doc={null}
+        autoNumbers={autoNumbers}
+      />
+    );
   }
 
   // ---- edit dokumen yang ada

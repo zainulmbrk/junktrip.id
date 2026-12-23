@@ -3,7 +3,14 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowLeft, Loader2, Save } from "lucide-react";
+import {
+  AlertCircle,
+  ArrowLeft,
+  CheckCircle2,
+  ExternalLink,
+  Loader2,
+  Save,
+} from "lucide-react";
 import {
   getResource,
   initialValues,
@@ -28,18 +35,20 @@ export default function ResourceForm({ resourceKey, doc, autoNumbers }: Props) {
   const router = useRouter();
   const topRef = useRef<HTMLDivElement>(null);
 
-  const isNew = !doc;
+  const singleton = def.singleton;
+  const isNew = !doc && !singleton;
   const [values, setValues] = useState<FormValues>(() =>
     initialValues(def, doc, autoNumbers),
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [message, setMessage] = useState("");
+  const [saved, setSaved] = useState(false);
   const [saving, setSaving] = useState(false);
   const slugTouched = useRef(false);
 
   const hasSlug = def.fields.some((f) => f.type === "slug");
   const slugPrefix = def.publicPath ? `${def.publicPath}/` : "/";
-  const listHref = `/dashboard/${def.key}`;
+  const listHref = singleton ? "/dashboard" : `/dashboard/${def.key}`;
 
   function setValue(name: string, v: unknown) {
     setValues((prev) => {
@@ -62,11 +71,16 @@ export default function ResourceForm({ resourceKey, doc, autoNumbers }: Props) {
     if (saving) return;
     setSaving(true);
     setMessage("");
+    setSaved(false);
     setErrors({});
 
     try {
       const res = await fetch(
-        isNew ? `/api/admin/${def.key}` : `/api/admin/${def.key}/${doc!._id}`,
+        singleton
+          ? `/api/admin/${def.key}/${singleton.id}`
+          : isNew
+            ? `/api/admin/${def.key}`
+            : `/api/admin/${def.key}/${doc!._id}`,
         {
           method: isNew ? "POST" : "PUT",
           headers: { "Content-Type": "application/json" },
@@ -86,6 +100,13 @@ export default function ResourceForm({ resourceKey, doc, autoNumbers }: Props) {
         return;
       }
 
+      if (singleton) {
+        // tetap di halaman ini, cukup beri tanda berhasil
+        setSaved(true);
+        router.refresh();
+        topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
       router.push(listHref);
       router.refresh();
     } catch {
@@ -104,12 +125,41 @@ export default function ResourceForm({ resourceKey, doc, autoNumbers }: Props) {
           className="inline-flex items-center gap-1.5 text-xs font-bold text-secondary hover:text-primary transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
-          Kembali ke {def.label}
+          {singleton ? "Kembali ke Ringkasan" : `Kembali ke ${def.label}`}
         </Link>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight mt-2">
-          {isNew ? `Tambah ${def.singular}` : `Edit ${def.singular}`}
+          {singleton
+            ? def.label
+            : isNew
+              ? `Tambah ${def.singular}`
+              : `Edit ${def.singular}`}
         </h1>
+        {singleton && (
+          <p className="text-sm text-muted-foreground mt-1">
+            {def.description}
+          </p>
+        )}
       </div>
+
+      {saved && (
+        <div
+          role="status"
+          className="flex items-center gap-2.5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm font-medium"
+        >
+          <CheckCircle2 className="w-5 h-5 shrink-0" />
+          <span>Tersimpan. Perubahan sudah tampil di website.</span>
+          {def.publicPath && (
+            <a
+              href={def.publicPath}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ml-auto inline-flex items-center gap-1 font-bold underline underline-offset-2 shrink-0"
+            >
+              Lihat <ExternalLink className="w-3.5 h-3.5" />
+            </a>
+          )}
+        </div>
+      )}
 
       {message && (
         <div
@@ -136,10 +186,7 @@ export default function ResourceForm({ resourceKey, doc, autoNumbers }: Props) {
       <div className={`${cardCls} p-6 sm:p-8`}>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-6">
           {def.fields.map((field) => (
-            <div
-              key={field.name}
-              className={field.half ? "" : "sm:col-span-2"}
-            >
+            <div key={field.name} className={field.half ? "" : "sm:col-span-2"}>
               <FieldRenderer
                 field={field}
                 value={values[field.name]}
@@ -166,9 +213,11 @@ export default function ResourceForm({ resourceKey, doc, autoNumbers }: Props) {
             )}
             {saving ? "Menyimpan…" : "Simpan"}
           </button>
-          <Link href={listHref} className={btnGhost}>
-            Batal
-          </Link>
+          {!singleton && (
+            <Link href={listHref} className={btnGhost}>
+              Batal
+            </Link>
+          )}
           <span className="text-xs text-muted-foreground hidden sm:block ml-auto">
             Perubahan langsung tampil di website.
           </span>

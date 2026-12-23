@@ -35,11 +35,15 @@ export default async function DashboardHome() {
     ).join(", ")}}`;
 
     [counts, recent] = await Promise.all([
-      client.fetch<Record<string, number>>(countQuery, {}, { cache: "no-store" }),
+      client.fetch<Record<string, number>>(
+        countQuery,
+        {},
+        { cache: "no-store" },
+      ),
       client.fetch<Recent[]>(
         `*[_type in $types && ${PUBLISHED}] | order(_updatedAt desc)[0...8] {
           _id, _type, _updatedAt,
-          "label": coalesce(title, question, name)
+          "label": coalesce(title, question, name, titleBefore)
         }`,
         { types: RESOURCES.map((r) => r.type) },
         { cache: "no-store" },
@@ -88,7 +92,7 @@ export default async function DashboardHome() {
                 <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-primary group-hover:translate-x-0.5 transition" />
               </div>
               <p className="text-3xl font-extrabold text-primary">
-                {counts[r.key] ?? "–"}
+                {r.singleton ? "Atur" : (counts[r.key] ?? "–")}
               </p>
               <p className="text-xs font-bold text-muted-foreground mt-0.5">
                 {r.label}

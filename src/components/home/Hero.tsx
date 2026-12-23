@@ -6,9 +6,14 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { Search, Compass, Car, Bike, MapPin } from "lucide-react";
 import { Button } from "../ui/button";
+import { HERO_DEFAULT, type HeroData } from "@/lib/hero-data";
 
-export default function Hero() {
+export default function Hero({ data }: { data?: HeroData | null }) {
   const router = useRouter();
+
+  // Teks, angka, dan gambar diatur dari Dashboard → Hero Beranda.
+  // Tanpa data, tampilan sama seperti sebelumnya.
+  const hero = data ?? HERO_DEFAULT;
 
   // State Form
   const [activeTab, setActiveTab] = useState<"tour" | "car" | "bike">("tour");
@@ -84,10 +89,11 @@ export default function Hero() {
       {/* BACKGROUND IMAGE WITH OVERLAY */}
       <div className="absolute inset-0 z-0">
         <Image
-          src="/assets/images/home/hero-bg.jpg"
-          alt="junktrip.id travel background"
+          src={hero.backgroundUrl}
+          alt={hero.backgroundAlt}
           fill
           priority
+          sizes="100vw"
           className="object-cover object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-primary/90 via-primary/75 to-primary/50" />
@@ -103,46 +109,46 @@ export default function Hero() {
             transition={{ duration: 0.6 }}
             className="lg:col-span-7 space-y-6"
           >
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-accent/20 border border-accent/40 text-accent text-xs sm:text-sm font-semibold backdrop-blur-md">
-              <Compass className="w-4 h-4" />
-              <span>Jelajahi Keindahan Indonesia</span>
-            </div>
+            {hero.badge && (
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-accent/20 border border-accent/40 text-accent text-xs sm:text-sm font-semibold backdrop-blur-md">
+                <Compass className="w-4 h-4" />
+                <span>{hero.badge}</span>
+              </div>
+            )}
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight">
-              Liburan Tanpa Ribet Bersama{" "}
-              <span className="text-accent underline decoration-accent/40 underline-offset-8">
-                junktrip.id
-              </span>
+              {hero.titleBefore}
+              {hero.titleHighlight && (
+                <>
+                  {" "}
+                  <span className="text-accent underline decoration-accent/40 underline-offset-8">
+                    {hero.titleHighlight}
+                  </span>
+                </>
+              )}
             </h1>
 
             <p className="text-lg sm:text-xl text-muted/90 max-w-2xl font-normal leading-relaxed">
-              Paket tour pilihan, rental mobil nyaman, hingga sewa motor harian.
-              Semua kebutuhan tripmu ada di sini dengan proses booking cepat via
-              WhatsApp.
+              {hero.description}
             </p>
 
-            <div className="pt-4 flex flex-wrap items-center justify-center md:justify-start gap-8 text-white">
-              <div>
-                <p className="text-2xl font-extrabold text-accent">50+</p>
-                <p className="text-xs text-muted/80 font-medium">
-                  Destinasi Tour
-                </p>
+            {hero.stats.length > 0 && (
+              <div className="pt-4 flex flex-wrap items-center justify-center md:justify-start gap-8 text-white">
+                {hero.stats.map((stat, i) => (
+                  <div key={i} className="flex items-center gap-8">
+                    {i > 0 && <div className="h-8 w-px bg-muted/20" />}
+                    <div>
+                      <p className="text-2xl font-extrabold text-accent">
+                        {stat.value}
+                      </p>
+                      <p className="text-xs text-muted/80 font-medium">
+                        {stat.label}
+                      </p>
+                    </div>
+                  </div>
+                ))}
               </div>
-              <div className="h-8 w-px bg-muted/20" />
-              <div>
-                <p className="text-2xl font-extrabold text-accent">100+</p>
-                <p className="text-xs text-muted/80 font-medium">
-                  Armada Ready
-                </p>
-              </div>
-              <div className="h-8 w-px bg-muted/20" />
-              <div>
-                <p className="text-2xl font-extrabold text-accent">24/7</p>
-                <p className="text-xs text-muted/80 font-medium">
-                  Layanan WA Admin
-                </p>
-              </div>
-            </div>
+            )}
           </motion.div>
 
           {/* RIGHT: SEARCH WIDGET */}

@@ -9,6 +9,7 @@ import {
   ListOrdered,
   MessageSquareQuote,
   Newspaper,
+  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 
@@ -24,4 +25,5 @@ export const RESOURCE_ICONS: Record<string, LucideIcon> = {
   "syarat-ketentuan": FileText,
   "cara-pemesanan": ListOrdered,
   blog: Newspaper,
+  hero: Sparkles,
 };
