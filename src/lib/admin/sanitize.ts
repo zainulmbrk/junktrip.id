@@ -5,6 +5,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { slugify, type FieldDef, type ResourceDef } from "./config";
+import { htmlToText, sanitizeBodyHtml } from "@/lib/blog/html";
 
 export type SanitizeResult = {
   set: Record<string, unknown>;
@@ -105,8 +106,34 @@ function cleanField(f: FieldDef, raw: unknown): Cleaned {
   switch (f.type) {
     case "string":
     case "text": {
-      const s = asStr(raw, f.type === "text" ? 5000 : 300);
+      const limit = f.maxLength ?? (f.type === "text" ? 5000 : 300);
+      const trimmed = typeof raw === "string" ? raw.trim() : "";
+      if (f.maxLength && trimmed.length > f.maxLength)
+        return fail(`Maksimal ${f.maxLength} karakter (sekarang ${trimmed.length})`);
+      const s = asStr(raw, limit);
       return s ? { value: s } : EMPTY;
+    }
+
+    case "date": {
+      const s = asStr(raw, 20);
+      if (!s) return EMPTY;
+      const d = new Date(`${s}T00:00:00Z`);
+      if (
+        !/^\d{4}-\d{2}-\d{2}$/.test(s) ||
+        Number.isNaN(d.getTime()) ||
+        d.toISOString().slice(0, 10) !== s
+      )
+        return fail("Tanggal tidak valid");
+      return { value: s };
+    }
+
+    case "richtext": {
+      if (typeof raw !== "string" || !raw.trim()) return EMPTY;
+      if (raw.length > 400_000) return fail("Artikel terlalu panjang");
+      const html = sanitizeBodyHtml(raw);
+      // kosong kalau tidak ada teks dan tidak ada gambar
+      if (!htmlToText(html) && !html.includes("<img")) return EMPTY;
+      return { value: html };
     }
 
     case "number": {

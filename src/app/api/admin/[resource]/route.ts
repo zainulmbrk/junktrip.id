@@ -2,6 +2,7 @@ import { requireAdmin, json } from "@/lib/admin/api";
 import { getResource } from "@/lib/admin/config";
 import { sanitize } from "@/lib/admin/sanitize";
 import { getWriteClient, PUBLISHED } from "@/lib/admin/sanity-write";
+import { revalidateFor } from "@/lib/admin/revalidate";
 
 export const runtime = "nodejs";
 
@@ -47,6 +48,7 @@ export async function POST(req: Request, { params }: Ctx) {
     }
 
     const doc = await client.create({ _type: def.type, ...set });
+    revalidateFor(def);
     return json({ ok: true, id: doc._id }, 201);
   } catch (e) {
     console.error(`Gagal membuat ${def.type}:`, e);

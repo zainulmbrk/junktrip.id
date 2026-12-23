@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Car, Bike, Phone, Menu, X } from "lucide-react";
+import { Compass, Car, Bike, Phone, Menu, X, BookOpen } from "lucide-react";
 import { Button } from "../ui/button";
 
 export default function Navbar() {
@@ -30,6 +30,7 @@ export default function Navbar() {
     { href: "/paket-wisata", label: "Paket Wisata", icon: Compass },
     { href: "/sewa-mobil", label: "Sewa Mobil", icon: Car },
     { href: "/sewa-motor", label: "Sewa Motor", icon: Bike },
+    { href: "/blog", label: "Blog", icon: BookOpen },
   ];
 
   // background style as page dan scroll

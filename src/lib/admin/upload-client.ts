@@ -70,3 +70,15 @@ export async function uploadImage(file: File): Promise<SanityImageValue> {
   }
   return data.image as SanityImageValue;
 }
+
+/**
+ * Referensi aset Sanity -> alamat gambar di CDN.
+ * "image-abc123-1200x800-jpg" -> https://cdn.sanity.io/images/<project>/<dataset>/abc123-1200x800.jpg
+ */
+export function sanityRefToUrl(ref: string): string {
+  const m = /^image-([A-Za-z0-9]+)-(\d+x\d+)-([a-z0-9]+)$/.exec(ref);
+  if (!m) return "";
+  const project = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
+  const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET || "production";
+  return `https://cdn.sanity.io/images/${project}/${dataset}/${m[1]}-${m[2]}.${m[3]}`;
+}

@@ -1,3 +1,5 @@
+import { BLOG_CATEGORIES, categoryLabel } from "@/lib/blog/categories";
+
 /**
  * Definisi semua resource yang bisa dikelola lewat dashboard.
  * File ini dipakai oleh server (validasi) DAN client (form), jadi
@@ -19,7 +21,9 @@ export type FieldType =
   | "gallery"
   | "slug"
   | "priceTable"
-  | "itinerary";
+  | "itinerary"
+  | "date" // tanggal (YYYY-MM-DD)
+  | "richtext"; // editor visual, tersimpan sebagai HTML
 
 export interface FieldDef {
   name: string;
@@ -34,6 +38,7 @@ export interface FieldDef {
   max?: number;
   step?: number;
   rows?: number; // text
+  maxLength?: number; // string/text: batas karakter (ditolak jika lebih)
   default?: unknown;
   prefix?: string; // number, misal "Rp"
   half?: boolean; // lebar setengah di layar besar
@@ -45,10 +50,12 @@ export interface ResourceDef {
   type: string; // _type di Sanity
   label: string;
   singular: string;
-  group: "Katalog" | "Konten Beranda" | "Halaman Informasi";
+  group: "Katalog" | "Blog" | "Konten Beranda" | "Halaman Informasi";
   description: string;
   orderBy: string; // klausa GROQ order()
   publicPath?: string;
+  /** Halaman website yang di-cache dan perlu disegarkan setiap data ini berubah. */
+  revalidate?: Array<{ path: string; type?: "page" | "layout" }>;
   fields: FieldDef[];
   titleOf: (doc: AnyDoc) => string;
   subtitleOf?: (doc: AnyDoc) => string;
@@ -320,6 +327,133 @@ export const RESOURCES: ResourceDef[] = [
         help: 'Satu poin per baris (Helm, Jas Hujan, dll). Filter "Tipe Motor" di beranda mencari kata: big scooter, automatic, manual.',
       },
       { name: "image", label: "Foto Motor", type: "image", required: true },
+    ],
+  },
+
+  // ------------------------------------------------------------------- BLOG
+  {
+    key: "blog",
+    type: "post",
+    label: "Blog",
+    singular: "artikel",
+    group: "Blog",
+    description:
+      "Artikel tips, itinerary, dan panduan wisata. Bagus untuk SEO (muncul di Google).",
+    orderBy: "publishedAt desc, _createdAt desc",
+    publicPath: "/blog",
+    revalidate: [
+      { path: "/blog" },
+      { path: "/blog/[slug]", type: "page" },
+      { path: "/blog/kategori/[kategori]", type: "page" },
+      { path: "/sitemap.xml" },
+    ],
+    titleOf: (d) => d.title ?? "(tanpa judul)",
+    subtitleOf: (d) =>
+      join([
+        d.status === "published" ? "Terbit" : "Draf",
+        categoryLabel(d.category),
+        d.publishedAt,
+      ]),
+    fields: [
+      {
+        name: "title",
+        label: "Judul Artikel",
+        type: "string",
+        required: true,
+        maxLength: 120,
+        placeholder: "Itinerary 3 Hari 2 Malam di Lombok untuk Pemula",
+        help: "Judul yang jelas dan memuat kata yang dicari orang di Google.",
+      },
+      {
+        name: "slug",
+        label: "Slug (URL)",
+        type: "slug",
+        required: true,
+        help: "Alamat artikel: /blog/<slug>. Jangan diubah setelah artikel terbit atau link yang sudah dibagikan akan rusak.",
+      },
+      {
+        name: "category",
+        label: "Kategori",
+        type: "select",
+        required: true,
+        half: true,
+        options: BLOG_CATEGORIES.map((c) => ({ value: c.value, label: c.label })),
+      },
+      {
+        name: "status",
+        label: "Status",
+        type: "select",
+        required: true,
+        half: true,
+        default: "draft",
+        options: [
+          { value: "published", label: "Terbit (tampil di website)" },
+          { value: "draft", label: "Draf (belum tampil)" },
+        ],
+        help: "Pilih Draf kalau artikel belum selesai.",
+      },
+      {
+        name: "publishedAt",
+        label: "Tanggal Terbit",
+        type: "date",
+        required: true,
+        half: true,
+        default: "today",
+      },
+      {
+        name: "author",
+        label: "Penulis",
+        type: "string",
+        half: true,
+        maxLength: 80,
+        placeholder: "Tim junktrip.id",
+        help: "Kosongkan untuk memakai nama junktrip.id.",
+      },
+      {
+        name: "coverImage",
+        label: "Gambar Sampul",
+        type: "image",
+        help: "Disarankan landscape 16:9. Dipakai di daftar blog dan saat link dibagikan ke WhatsApp/Facebook.",
+      },
+      {
+        name: "coverAlt",
+        label: "Deskripsi Gambar Sampul",
+        type: "string",
+        maxLength: 150,
+        placeholder: "Pantai Kuta Mandalika saat matahari terbenam",
+        help: "Tulis apa yang tampak di gambar. Membantu SEO dan pembaca layar. Kosong = pakai judul.",
+      },
+      {
+        name: "excerpt",
+        label: "Ringkasan",
+        type: "text",
+        required: true,
+        rows: 3,
+        maxLength: 300,
+        help: "1–2 kalimat. Tampil di daftar blog dan jadi deskripsi di Google bila Deskripsi SEO kosong (ideal 120–160 karakter).",
+      },
+      {
+        name: "body",
+        label: "Isi Artikel",
+        type: "richtext",
+        required: true,
+        help: "Gunakan Judul Bagian (H2) untuk membagi artikel. Daftar isi dibuat otomatis jika ada 3 bagian atau lebih.",
+      },
+      {
+        name: "seoTitle",
+        label: "Judul SEO (opsional)",
+        type: "string",
+        maxLength: 70,
+        help: "Judul yang tampil di Google. Kosong = pakai judul artikel. Ideal maksimal 60 karakter.",
+      },
+      {
+        name: "seoDescription",
+        label: "Deskripsi SEO (opsional)",
+        type: "text",
+        rows: 2,
+        maxLength: 200,
+        help: "Kosong = pakai ringkasan. Ideal 140–160 karakter.",
+      },
     ],
   },
 
@@ -632,6 +766,15 @@ export function slugify(input: string): string {
     .slice(0, 96);
 }
 
+/** Tanggal hari ini (YYYY-MM-DD) di zona WITA, sama di server maupun browser. */
+export const todayWita = (): string =>
+  new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Makassar",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(new Date());
+
 export const uid = () =>
   Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 
@@ -714,6 +857,13 @@ export function initialValues(
         v[f.name] = state;
         break;
       }
+      case "date":
+        v[f.name] = doc
+          ? (raw ?? "")
+          : f.default === "today"
+            ? todayWita()
+            : (f.default ?? "");
+        break;
       case "number":
         if (doc) v[f.name] = raw ?? "";
         else v[f.name] = autoNumbers[f.name] ?? f.default ?? "";

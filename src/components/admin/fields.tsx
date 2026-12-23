@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
+import dynamic from "next/dynamic";
 import {
   ArrowDown,
   ArrowLeft,
@@ -23,6 +24,14 @@ import {
 } from "@/lib/admin/config";
 import { btnSmall, inputCls, labelCls } from "./ui";
 
+// Editor visual dimuat hanya saat dibutuhkan (form artikel), supaya form lain tetap ringan.
+const RichTextEditor = dynamic(() => import("./RichTextEditor"), {
+  ssr: false,
+  loading: () => (
+    <div className="h-80 rounded-xl border border-muted bg-muted/20 animate-pulse" />
+  ),
+});
+
 // ------------------------------------------------------------------ pembungkus
 
 function FieldShell({
@@ -34,9 +43,13 @@ function FieldShell({
   error?: string;
   children: ReactNode;
 }) {
-  const simple = !["image", "gallery", "priceTable", "itinerary"].includes(
-    field.type,
-  );
+  const simple = ![
+    "image",
+    "gallery",
+    "priceTable",
+    "itinerary",
+    "richtext",
+  ].includes(field.type);
   const label = (
     <>
       {field.label}
@@ -102,6 +115,7 @@ function StringInput({
         list={listId}
         className={inputCls}
       />
+      <Counter field={field} value={value} />
       {field.suggestions && (
         <datalist id={listId}>
           {field.suggestions.map((s) => (
@@ -123,13 +137,52 @@ function TextInput({
   onChange: (v: string) => void;
 }) {
   return (
-    <textarea
+    <>
+      <textarea
+        id={field.name}
+        rows={field.rows ?? 4}
+        value={value ?? ""}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={field.placeholder}
+        className={`${inputCls} resize-y leading-relaxed`}
+      />
+      <Counter field={field} value={value} />
+    </>
+  );
+}
+
+/** Penghitung karakter untuk field yang punya batas (maxLength). */
+function Counter({ field, value }: { field: FieldDef; value: string }) {
+  if (!field.maxLength) return null;
+  const n = (value ?? "").trim().length;
+  const over = n > field.maxLength;
+  return (
+    <p
+      className={`text-[11px] mt-1 text-right font-semibold ${
+        over ? "text-rose-600" : "text-muted-foreground"
+      }`}
+    >
+      {n} / {field.maxLength}
+    </p>
+  );
+}
+
+function DateInput({
+  field,
+  value,
+  onChange,
+}: {
+  field: FieldDef;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <input
       id={field.name}
-      rows={field.rows ?? 4}
+      type="date"
       value={value ?? ""}
       onChange={(e) => onChange(e.target.value)}
-      placeholder={field.placeholder}
-      className={`${inputCls} resize-y leading-relaxed`}
+      className={`${inputCls} cursor-pointer`}
     />
   );
 }
@@ -759,6 +812,12 @@ export function FieldRenderer({
       break;
     case "lines":
       input = <LinesInput field={field} value={value} onChange={onChange} />;
+      break;
+    case "date":
+      input = <DateInput field={field} value={value} onChange={onChange} />;
+      break;
+    case "richtext":
+      input = <RichTextEditor value={value ?? ""} onChange={onChange} />;
       break;
     case "slug":
       input = (

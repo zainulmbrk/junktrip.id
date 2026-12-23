@@ -2,6 +2,7 @@ import { requireAdmin, json, isValidDocId } from "@/lib/admin/api";
 import { getResource } from "@/lib/admin/config";
 import { sanitize } from "@/lib/admin/sanitize";
 import { getWriteClient, PUBLISHED } from "@/lib/admin/sanity-write";
+import { revalidateFor } from "@/lib/admin/revalidate";
 
 export const runtime = "nodejs";
 
@@ -57,6 +58,7 @@ export async function PUT(req: Request, { params }: Ctx) {
     let patch = client.patch(id).set(set);
     if (unset.length > 0) patch = patch.unset(unset);
     await patch.commit();
+    revalidateFor(def);
 
     return json({ ok: true, id });
   } catch (e) {
@@ -86,6 +88,7 @@ export async function DELETE(req: Request, { params }: Ctx) {
     if (!exists) return json({ error: "Data tidak ditemukan." }, 404);
 
     await client.transaction().delete(id).delete(`drafts.${id}`).commit();
+    revalidateFor(def);
     return json({ ok: true });
   } catch (e) {
     console.error(`Gagal menghapus ${def.type}/${id}:`, e);

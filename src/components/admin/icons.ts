@@ -8,6 +8,7 @@ import {
   LayoutGrid,
   ListOrdered,
   MessageSquareQuote,
+  Newspaper,
   type LucideIcon,
 } from "lucide-react";
 
@@ -22,4 +23,5 @@ export const RESOURCE_ICONS: Record<string, LucideIcon> = {
   faq: HelpCircle,
   "syarat-ketentuan": FileText,
   "cara-pemesanan": ListOrdered,
+  blog: Newspaper,
 };

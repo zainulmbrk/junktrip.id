@@ -14,7 +14,12 @@ import {
 import { RESOURCES } from "@/lib/admin/config";
 import { RESOURCE_ICONS } from "./icons";
 
-const GROUPS = ["Katalog", "Konten Beranda", "Halaman Informasi"] as const;
+const GROUPS = [
+  "Katalog",
+  "Blog",
+  "Konten Beranda",
+  "Halaman Informasi",
+] as const;
 
 export default function AdminShell({
   email,
