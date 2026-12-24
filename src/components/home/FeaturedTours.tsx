@@ -1,42 +1,10 @@
-"use client";
-
-import { useState, useEffect } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { client } from "@/sanity/lib/client";
-import { TourProps } from "@/lib/type";
+import { getFeaturedTours } from "@/lib/home-data";
 import CardDestination from "../ui/CardDestination";
 
-export default function FeaturedTours() {
-  const [tours, setTours] = useState<TourProps[]>([]);
-  const [loading, setLoading] = useState<boolean>(true);
-
-  useEffect(() => {
-    async function fetchFeaturedTours() {
-      try {
-        setLoading(true);
-        const query = `*[_type == "tour"] | order(_createdAt desc)[0...3] {
-          _id,
-          title,
-          "slug": slug.current,
-          badge,
-          location,
-          duration,
-          price,
-          rating,
-          image
-        }`;
-        const data = await client.fetch(query);
-        setTours(data);
-      } catch (error) {
-        console.error("Gagal mengambil data paket wisata populer:", error);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    fetchFeaturedTours();
-  }, []);
+export default async function FeaturedTours() {
+  const tours = await getFeaturedTours();
 
   return (
     <section className="py-20 bg-background">
@@ -61,16 +29,7 @@ export default function FeaturedTours() {
         </div>
 
         {/* TOURS GRID */}
-        {loading ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {[...Array(3)].map((_, i) => (
-              <div
-                key={i}
-                className="h-96 rounded-3xl bg-muted/30 animate-pulse border border-muted"
-              />
-            ))}
-          </div>
-        ) : tours.length > 0 ? (
+        {tours.length > 0 ? (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {tours.map((tour) => (
               <CardDestination key={tour._id || tour.title} {...tour} />

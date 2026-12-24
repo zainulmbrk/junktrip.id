@@ -19,6 +19,7 @@ const GROUPS = [
   "Blog",
   "Konten Beranda",
   "Halaman Informasi",
+  "Pengaturan",
 ] as const;
 
 export default function AdminShell({

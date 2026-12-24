@@ -6,6 +6,7 @@
 import { randomUUID } from "node:crypto";
 import { slugify, type FieldDef, type ResourceDef } from "./config";
 import { htmlToText, sanitizeBodyHtml } from "@/lib/blog/html";
+import { toWaNumber } from "@/lib/site-settings-data";
 
 export type SanitizeResult = {
   set: Record<string, unknown>;
@@ -111,7 +112,28 @@ function cleanField(f: FieldDef, raw: unknown): Cleaned {
       if (f.maxLength && trimmed.length > f.maxLength)
         return fail(`Maksimal ${f.maxLength} karakter (sekarang ${trimmed.length})`);
       const s = asStr(raw, limit);
-      return s ? { value: s } : EMPTY;
+      if (!s) return EMPTY;
+      if (f.kind === "phone") {
+        const n = toWaNumber(s);
+        return n
+          ? { value: n }
+          : fail("Nomor tidak valid. Contoh: 087839761812 atau +6287839761812");
+      }
+      if (f.kind === "email") {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)
+          ? { value: s }
+          : fail("Format email tidak valid");
+      }
+      if (f.kind === "url") {
+        try {
+          const u = new URL(s);
+          if (u.protocol !== "https:" && u.protocol !== "http:") throw new Error();
+        } catch {
+          return fail("Alamat harus lengkap, diawali https://");
+        }
+        return { value: s };
+      }
+      return { value: s };
     }
 
     case "date": {

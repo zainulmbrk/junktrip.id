@@ -4,13 +4,13 @@ import { useState } from "react";
 import { Phone, Mail, MapPin, Clock, Send, MessageSquare } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import CatalogHeader from "@/components/ui/CatalogHeader";
-import {
-  ADMIN_PHONE,
-  createWhatsAppLink,
-  trackWhatsAppClick,
-} from "@/lib/whatsapp";
+import { createWhatsAppLink, trackWhatsAppClick } from "@/lib/whatsapp";
+import { useSiteSettings } from "@/components/layout/SiteSettingsProvider";
 
 export default function ContactComponent() {
+  // Alamat, nomor, email, dan jam operasional diatur di Dashboard → Pengaturan Situs
+  const site = useSiteSettings();
+
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -58,17 +58,19 @@ export default function ContactComponent() {
               </h2>
 
               <div className="space-y-6 text-sm">
-                <div className="flex items-start gap-4">
-                  <div className="p-3 bg-accent/20 text-accent rounded-xl shrink-0">
-                    <MapPin className="w-5 h-5" />
+                {site.address && (
+                  <div className="flex items-start gap-4">
+                    <div className="p-3 bg-accent/20 text-accent rounded-xl shrink-0">
+                      <MapPin className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="font-bold text-accent">Alamat Kantor</p>
+                      <p className="text-muted/80 text-xs mt-1 leading-relaxed">
+                        {site.address}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-bold text-accent">Alamat Kantor</p>
-                    <p className="text-muted/80 text-xs mt-1 leading-relaxed">
-                      Jl. Raya Utama No. 123, Denpasar / Labuan Bajo, Indonesia
-                    </p>
-                  </div>
-                </div>
+                )}
 
                 <div className="flex items-start gap-4">
                   <div className="p-3 bg-accent/20 text-accent rounded-xl shrink-0">
@@ -76,33 +78,39 @@ export default function ContactComponent() {
                   </div>
                   <div>
                     <p className="font-bold text-accent">WhatsApp & Telepon</p>
-                    <p className="text-muted/80 text-xs mt-1">+{ADMIN_PHONE}</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div className="p-3 bg-accent/20 text-accent rounded-xl shrink-0">
-                    <Mail className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <p className="font-bold text-accent">Email Support</p>
                     <p className="text-muted/80 text-xs mt-1">
-                      info@junktrip.id / support@junktrip.id
+                      +{site.whatsappNumber}
                     </p>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-4">
-                  <div className="p-3 bg-accent/20 text-accent rounded-xl shrink-0">
-                    <Clock className="w-5 h-5" />
+                {site.email && (
+                  <div className="flex items-start gap-4">
+                    <div className="p-3 bg-accent/20 text-accent rounded-xl shrink-0">
+                      <Mail className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="font-bold text-accent">Email Support</p>
+                      <p className="text-muted/80 text-xs mt-1 break-all">
+                        {site.email}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="font-bold text-accent">Jam Operasional</p>
-                    <p className="text-muted/80 text-xs mt-1">
-                      Senin - Minggu: 24 Jam Nonstop
-                    </p>
+                )}
+
+                {site.serviceHours && (
+                  <div className="flex items-start gap-4">
+                    <div className="p-3 bg-accent/20 text-accent rounded-xl shrink-0">
+                      <Clock className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <p className="font-bold text-accent">Jam Operasional</p>
+                      <p className="text-muted/80 text-xs mt-1">
+                        {site.serviceHours}
+                      </p>
+                    </div>
                   </div>
-                </div>
+                )}
               </div>
             </div>
           </div>

@@ -39,6 +39,7 @@ export interface FieldDef {
   step?: number;
   rows?: number; // text
   maxLength?: number; // string/text: batas karakter (ditolak jika lebih)
+  kind?: "phone" | "email" | "url"; // string: validasi & normalisasi khusus
   default?: unknown;
   prefix?: string; // number, misal "Rp"
   half?: boolean; // lebar setengah di layar besar
@@ -50,7 +51,7 @@ export interface ResourceDef {
   type: string; // _type di Sanity
   label: string;
   singular: string;
-  group: "Katalog" | "Blog" | "Konten Beranda" | "Halaman Informasi";
+  group: "Katalog" | "Blog" | "Konten Beranda" | "Halaman Informasi" | "Pengaturan";
   /**
    * Dokumen tunggal (hanya satu di seluruh website, mis. Hero beranda).
    * Tidak punya daftar/tambah/hapus: dashboard langsung membuka form edit.
@@ -96,6 +97,7 @@ export const RESOURCES: ResourceDef[] = [
     group: "Katalog",
     description: "Open trip, private trip, honeymoon, dan paket lainnya.",
     orderBy: "_createdAt desc",
+    revalidate: [{ path: "/" }, { path: "/sitemap.xml" }],
     publicPath: "/paket-wisata",
     titleOf: (d) => d.title ?? "(tanpa judul)",
     subtitleOf: (d) =>
@@ -551,6 +553,7 @@ export const RESOURCES: ResourceDef[] = [
     group: "Konten Beranda",
     description: "Beranda menampilkan 6 testimoni terbaru.",
     orderBy: "_createdAt desc",
+    revalidate: [{ path: "/" }],
     titleOf: (d) => d.name ?? "(tanpa nama)",
     subtitleOf: (d) =>
       join([d.role, d.rating && `★ ${d.rating}`, d.review?.slice(0, 80)]),
@@ -597,6 +600,7 @@ export const RESOURCES: ResourceDef[] = [
     group: "Konten Beranda",
     description: "Kartu layanan di bagian tengah beranda.",
     orderBy: "order asc",
+    revalidate: [{ path: "/" }],
     titleOf: (d) => d.title ?? "(tanpa judul)",
     subtitleOf: (d) => join([d.badge, d.linkUrl]),
     fields: [
@@ -656,6 +660,7 @@ export const RESOURCES: ResourceDef[] = [
     group: "Konten Beranda",
     description: 'Panel biru "Kenapa pilih kami" di beranda.',
     orderBy: "order asc",
+    revalidate: [{ path: "/" }],
     titleOf: (d) => d.title ?? "(tanpa judul)",
     subtitleOf: (d) => d.description?.slice(0, 90) ?? "",
     fields: [
@@ -701,6 +706,7 @@ export const RESOURCES: ResourceDef[] = [
     group: "Halaman Informasi",
     description: "Tampil di beranda dan halaman /faq.",
     orderBy: "order asc",
+    revalidate: [{ path: "/" }],
     publicPath: "/faq",
     titleOf: (d) => d.question ?? "(tanpa pertanyaan)",
     subtitleOf: (d) => d.answer?.slice(0, 100) ?? "",
@@ -826,6 +832,80 @@ export const RESOURCES: ResourceDef[] = [
         type: "text",
         required: true,
         rows: 3,
+      },
+    ],
+  },
+
+  // -------------------------------------------------------------- PENGATURAN
+  {
+    key: "pengaturan-situs",
+    type: "siteSettings",
+    label: "Pengaturan Situs",
+    singular: "pengaturan",
+    group: "Pengaturan",
+    singleton: { id: "siteSettings" },
+    description:
+      "Kontak dan sosial media yang tampil di Footer, halaman Hubungi Kami, dan tombol WhatsApp di seluruh website.",
+    orderBy: "_id",
+    publicPath: "/contact",
+    revalidate: [{ path: "/", type: "layout" }],
+    titleOf: () => "Pengaturan Situs",
+    fields: [
+      {
+        name: "whatsappNumber",
+        label: "Nomor WhatsApp Admin",
+        type: "string",
+        kind: "phone",
+        required: true,
+        maxLength: 20,
+        default: "6287839761812",
+        help: "Dipakai semua tombol WhatsApp. Boleh ditulis 0878… atau +62878…, otomatis diubah ke format 62878….",
+      },
+      {
+        name: "email",
+        label: "Email",
+        type: "string",
+        kind: "email",
+        maxLength: 100,
+        default: "service.junktrip@gmail.com",
+        help: "Kosongkan untuk menyembunyikan.",
+      },
+      {
+        name: "address",
+        label: "Alamat Kantor",
+        type: "text",
+        rows: 3,
+        maxLength: 250,
+        default:
+          "Jl. Dakota, Rembiga, Kec. Selaparang, Kota Mataram, Nusa Tenggara Bar. 83126",
+        help: "Kosongkan untuk menyembunyikan.",
+      },
+      {
+        name: "serviceHours",
+        label: "Jam Operasional",
+        type: "string",
+        maxLength: 80,
+        default: "Senin - Minggu: 24 Jam Nonstop",
+        help: "Tampil di halaman Hubungi Kami.",
+      },
+      {
+        name: "instagramUrl",
+        label: "Link Instagram",
+        type: "string",
+        kind: "url",
+        maxLength: 200,
+        default: "https://www.instagram.com/farajullah/",
+        placeholder: "https://www.instagram.com/akunanda/",
+        help: "Tempel alamat lengkap yang diawali https. Kosongkan untuk menyembunyikan ikonnya.",
+      },
+      {
+        name: "facebookUrl",
+        label: "Link Facebook",
+        type: "string",
+        kind: "url",
+        maxLength: 200,
+        placeholder: "https://www.facebook.com/halamananda",
+        help: "Tempel alamat lengkap yang diawali https. Kosongkan untuk menyembunyikan ikonnya.",
       },
     ],
   },
