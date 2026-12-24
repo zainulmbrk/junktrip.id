@@ -144,24 +144,24 @@ export default async function Footer() {
               )}
               <li className="flex items-center gap-3">
                 <Phone className="w-4 h-4 text-accent shrink-0" />
-                <a
+                <Link
                   href={`https://wa.me/${site.whatsappNumber}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hover:text-accent transition-colors"
                 >
                   +{site.whatsappNumber}
-                </a>
+                </Link>
               </li>
               {site.email && (
                 <li className="flex items-center gap-3">
                   <Mail className="w-4 h-4 text-accent shrink-0" />
-                  <a
+                  <Link
                     href={`mailto:${site.email}`}
                     className="hover:text-accent transition-colors break-all"
                   >
                     {site.email}
-                  </a>
+                  </Link>
                 </li>
               )}
             </ul>

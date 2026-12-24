@@ -440,7 +440,7 @@ export default function TourDetail({ tour }: TourDetailProps) {
                 ))}
               </div>
 
-              <a
+              <Link
                 href={waUrl}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -451,7 +451,7 @@ export default function TourDetail({ tour }: TourDetailProps) {
               >
                 <MessageCircleIcon className="w-5 h-5" />
                 <span>Pesan via WhatsApp</span>
-              </a>
+              </Link>
             </div>
           </div>
         </div>

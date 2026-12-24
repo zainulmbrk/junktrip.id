@@ -246,12 +246,12 @@ export default async function BlogPostPage({ params }: Props) {
               <ol className="space-y-1.5 text-sm font-medium list-decimal pl-5 marker:text-secondary">
                 {toc.map((h) => (
                   <li key={h.id}>
-                    <a
+                    <Link
                       href={`#${h.id}`}
                       className="text-primary/80 hover:text-secondary transition-colors"
                     >
                       {h.text}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ol>

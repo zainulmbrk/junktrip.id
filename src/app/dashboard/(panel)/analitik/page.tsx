@@ -49,8 +49,10 @@ const cleanCountry = (items: Item[] | null) =>
   })) ?? null;
 
 const cleanPages = (items: Item[] | null) =>
-  items?.map((i) => ({ ...i, label: i.label === "/" ? "Beranda (/)" : i.label })) ??
-  null;
+  items?.map((i) => ({
+    ...i,
+    label: i.label === "/" ? "Beranda (/)" : i.label,
+  })) ?? null;
 
 // --------------------------------------------------------------------- UI
 
@@ -65,7 +67,11 @@ function Delta({ pair, days }: { pair: Pair; days: number }) {
   const pct = Math.round(((pair.cur - pair.prev) / pair.prev) * 100);
   const Icon = pct > 0 ? TrendingUp : pct < 0 ? TrendingDown : Minus;
   const color =
-    pct > 0 ? "text-emerald-700" : pct < 0 ? "text-rose-700" : "text-muted-foreground";
+    pct > 0
+      ? "text-emerald-700"
+      : pct < 0
+        ? "text-rose-700"
+        : "text-muted-foreground";
   return (
     <div className="mt-1">
       <p className={`text-xs font-bold flex items-center gap-1 ${color}`}>
@@ -134,17 +140,19 @@ function SetupGuide() {
       <p>Pengaturan satu kali, sekitar 10 menit:</p>
       <ol className="list-decimal pl-5 space-y-1.5">
         <li>
-          Buka <b>console.cloud.google.com</b>, pilih/buat project, lalu aktifkan{" "}
-          <b>Google Analytics Data API</b> (APIs &amp; Services → Library).
+          Buka <b>console.cloud.google.com</b>, pilih/buat project, lalu
+          aktifkan <b>Google Analytics Data API</b> (APIs &amp; Services →
+          Library).
         </li>
         <li>
-          IAM &amp; Admin → <b>Service Accounts</b> → Create. Setelah jadi,
-          buka tab <b>Keys</b> → Add key → JSON, lalu unduh file-nya.
+          IAM &amp; Admin → <b>Service Accounts</b> → Create. Setelah jadi, buka
+          tab <b>Keys</b> → Add key → JSON, lalu unduh file-nya.
         </li>
         <li>
           Di Google Analytics: <b>Admin → Property access management</b> →
-          tambahkan email service account (<span className={code}>client_email</span>{" "}
-          di file JSON) dengan peran <b>Viewer</b>.
+          tambahkan email service account (
+          <span className={code}>client_email</span> di file JSON) dengan peran{" "}
+          <b>Viewer</b>.
         </li>
         <li>
           Catat <b>Property ID</b> (angka) di Admin → Property details.
@@ -166,7 +174,9 @@ function SetupGuide() {
           </ul>
         </li>
       </ol>
-      <p>Restart server (atau Redeploy di Vercel), lalu muat ulang halaman ini.</p>
+      <p>
+        Restart server (atau Redeploy di Vercel), lalu muat ulang halaman ini.
+      </p>
     </Notice>
   );
 }
@@ -240,7 +250,7 @@ export default async function AnalitikPage({
               </Link>
             ))}
           </nav>
-          <a
+          <Link
             href="https://analytics.google.com/"
             target="_blank"
             rel="noopener noreferrer"
@@ -248,7 +258,7 @@ export default async function AnalitikPage({
           >
             <ExternalLink className="w-3.5 h-3.5" />
             Buka Google Analytics
-          </a>
+          </Link>
         </div>
       </div>
 
@@ -275,7 +285,9 @@ export default async function AnalitikPage({
               pair={wa}
               days={days}
               note={
-                waRate ? `${waRate}% dari pengunjung menghubungi Anda` : undefined
+                waRate
+                  ? `${waRate}% dari pengunjung menghubungi Anda`
+                  : undefined
               }
             />
           </div>

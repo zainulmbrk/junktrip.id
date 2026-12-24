@@ -31,7 +31,7 @@ export default function BlogCta({ title }: { title: string }) {
           </p>
         </div>
 
-        <a
+        <Link
           href={waUrl}
           target="_blank"
           rel="noopener noreferrer"
@@ -40,7 +40,7 @@ export default function BlogCta({ title }: { title: string }) {
         >
           <MessageCircle className="w-5 h-5" />
           Konsultasi Gratis via WhatsApp
-        </a>
+        </Link>
 
         <ul className="flex flex-wrap gap-x-6 gap-y-2 pt-1">
           {links.map((l) => (

@@ -149,14 +149,14 @@ export default function ResourceForm({ resourceKey, doc, autoNumbers }: Props) {
           <CheckCircle2 className="w-5 h-5 shrink-0" />
           <span>Tersimpan. Perubahan sudah tampil di website.</span>
           {def.publicPath && (
-            <a
+            <Link
               href={def.publicPath}
               target="_blank"
               rel="noopener noreferrer"
               className="ml-auto inline-flex items-center gap-1 font-bold underline underline-offset-2 shrink-0"
             >
               Lihat <ExternalLink className="w-3.5 h-3.5" />
-            </a>
+            </Link>
           )}
         </div>
       )}
