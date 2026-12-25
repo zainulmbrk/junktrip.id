@@ -15,4 +15,4 @@ export const btnGhost = `${btnBase} px-4 py-2.5 border border-muted bg-backgroun
 export const btnDanger = `${btnBase} px-4 py-2.5 border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700`;
 export const btnSmall = `${btnBase} px-3 py-1.5 text-xs border border-muted bg-background hover:bg-muted/40 text-primary`;
 
-export const cardCls = "bg-background border border-muted rounded-3xl shadow-sm";
+export const cardCls = "bg-background border border-muted rounded-3xl shadow-sm ";

@@ -56,7 +56,7 @@ export default async function DashboardHome() {
   }
 
   return (
-    <div className="space-y-8 max-w-5xl">
+    <div className="space-y-8">
       <div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
           Ringkasan

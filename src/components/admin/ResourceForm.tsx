@@ -118,7 +118,7 @@ export default function ResourceForm({ resourceKey, doc, autoNumbers }: Props) {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="max-w-3xl space-y-6 pb-28">
+    <form onSubmit={submit} noValidate className="space-y-6 pb-28">
       <div ref={topRef} className="scroll-mt-24">
         <Link
           href={listHref}

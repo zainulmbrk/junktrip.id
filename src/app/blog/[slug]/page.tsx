@@ -156,7 +156,7 @@ export default async function BlogPostPage({ params }: Props) {
         />
       ))}
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <nav aria-label="Breadcrumb" className="text-xs sm:text-sm mb-6">
           <ol className="flex items-center gap-1.5 flex-wrap text-muted-foreground font-medium">
             <li>

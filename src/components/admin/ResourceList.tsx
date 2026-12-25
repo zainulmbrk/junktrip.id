@@ -46,13 +46,17 @@ export default function ResourceList({
     const q = query.trim().toLowerCase();
     if (!q) return docs;
     return docs.filter((d) =>
-      `${def.titleOf(d)} ${def.subtitleOf?.(d) ?? ""}`.toLowerCase().includes(q),
+      `${def.titleOf(d)} ${def.subtitleOf?.(d) ?? ""}`
+        .toLowerCase()
+        .includes(q),
     );
   }, [docs, query, def]);
 
   async function remove(doc: AnyDoc) {
     const name = def.titleOf(doc);
-    if (!window.confirm(`Hapus "${name}"?\n\nTindakan ini tidak bisa dibatalkan.`)) {
+    if (
+      !window.confirm(`Hapus "${name}"?\n\nTindakan ini tidak bisa dibatalkan.`)
+    ) {
       return;
     }
     setDeletingId(doc._id);
@@ -76,13 +80,15 @@ export default function ResourceList({
   }
 
   return (
-    <div className="space-y-6 max-w-5xl">
+    <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-primary tracking-tight">
             {def.label}
           </h1>
-          <p className="text-sm text-muted-foreground mt-1">{def.description}</p>
+          <p className="text-sm text-muted-foreground mt-1">
+            {def.description}
+          </p>
         </div>
         <div className="flex gap-2 shrink-0">
           {def.publicPath && (
@@ -135,7 +141,9 @@ export default function ResourceList({
           </p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className={`${cardCls} p-10 text-center text-sm text-muted-foreground`}>
+        <div
+          className={`${cardCls} p-10 text-center text-sm text-muted-foreground`}
+        >
           Tidak ada yang cocok dengan &quot;{query}&quot;.
         </div>
       ) : (
@@ -155,7 +163,12 @@ export default function ResourceList({
                     {img ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
-                        src={urlFor(img).width(200).height(150).fit("crop").auto("format").url()}
+                        src={urlFor(img)
+                          .width(200)
+                          .height(150)
+                          .fit("crop")
+                          .auto("format")
+                          .url()}
                         alt=""
                         loading="lazy"
                         className="w-full h-full object-cover"
