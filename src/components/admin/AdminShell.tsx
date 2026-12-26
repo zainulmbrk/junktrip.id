@@ -15,6 +15,7 @@ import { RESOURCES } from "@/lib/admin/config";
 import { RESOURCE_ICONS } from "./icons";
 
 const GROUPS = [
+  "Pesanan",
   "Katalog",
   "Blog",
   "Konten Beranda",
@@ -52,10 +53,7 @@ export default function AdminShell({
   const sidebar = (
     <div className="flex flex-col h-full">
       <div className="px-5 py-5 border-b border-white/10">
-        <Link
-          href="/dashboard"
-          className="text-xl font-black tracking-tight text-white"
-        >
+        <Link href="/dashboard" className="text-xl font-black tracking-tight text-white">
           junktrip<span className="text-accent">.id</span>
         </Link>
         <p className="text-[11px] uppercase tracking-widest text-white/50 mt-0.5 font-semibold">
@@ -85,11 +83,7 @@ export default function AdminShell({
               const Icon = RESOURCE_ICONS[r.key];
               const active = pathname.startsWith(`/dashboard/${r.key}`);
               return (
-                <Link
-                  key={r.key}
-                  href={`/dashboard/${r.key}`}
-                  className={navItem(active)}
-                >
+                <Link key={r.key} href={`/dashboard/${r.key}`} className={navItem(active)}>
                   {Icon && <Icon className="w-4 h-4 text-accent" />}
                   {r.label}
                 </Link>
@@ -117,10 +111,7 @@ export default function AdminShell({
           <LogOut className="w-4 h-4" />
           Keluar
         </button>
-        <p
-          className="px-3 pt-1 text-[11px] text-white/40 truncate"
-          title={email}
-        >
+        <p className="px-3 pt-1 text-[11px] text-white/40 truncate" title={email}>
           {email}
         </p>
       </div>

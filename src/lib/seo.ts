@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { urlFor } from "@/sanity/lib/client";
 import { SITE_NAME, absoluteUrl } from "@/lib/blog/site";
+import type { SiteSettings } from "@/lib/site-settings-data";
 
 /** Teks pendek untuk deskripsi Google: rapikan spasi, potong di batas kata. */
 export function truncate(text: string | undefined | null, max = 155): string {
@@ -233,4 +234,62 @@ export function toursJsonLd(
         url: absoluteUrl(`/paket-wisata/${slugOf(t.slug)}`),
       })),
   };
+}
+
+/* ------------------------------------------------------------------ */
+/* Data bisnis (beranda): membantu Google mengenali junktrip.id         */
+/* sebagai biro perjalanan lokal. Diambil dari Dashboard > Pengaturan    */
+/* Situs, jadi ikut berubah kalau alamat/kontak diganti.                */
+/* ------------------------------------------------------------------ */
+
+const DAYS = [
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+  "Sunday",
+];
+
+export function businessJsonLd(s: SiteSettings) {
+  const address = s.address.trim();
+  const postal = /\b(\d{5})\b/.exec(address)?.[1];
+  const city = /\b(Kota|Kabupaten|Kab\.)\s+([A-Za-z ]+?)(?:,|\s+Nusa|\s+\d{5}|$)/.exec(address);
+
+  const sameAs = [s.instagramUrl, s.facebookUrl].filter((u) => /^https?:\/\//.test(u));
+
+  const data: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "TravelAgency",
+    "@id": `${absoluteUrl("/")}#business`,
+    name: SITE_NAME,
+    url: absoluteUrl("/"),
+    description:
+      "Paket wisata, sewa mobil, dan sewa motor dengan pemesanan cepat lewat WhatsApp.",
+    telephone: s.whatsappNumber ? `+${s.whatsappNumber}` : undefined,
+    email: s.email || undefined,
+    sameAs: sameAs.length ? sameAs : undefined,
+  };
+
+  if (address) {
+    data.address = {
+      "@type": "PostalAddress",
+      streetAddress: address,
+      addressLocality: city ? `${city[1] === "Kota" ? "Kota" : "Kabupaten"} ${city[2].trim()}` : undefined,
+      postalCode: postal,
+      addressCountry: "ID",
+    };
+  }
+
+  // Hanya diisi bila teks jam layanan menyebut 24 jam (teks bebas tidak bisa ditebak).
+  if (/24\s*jam/i.test(s.serviceHours)) {
+    data.openingHoursSpecification = {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: DAYS,
+      opens: "00:00",
+      closes: "23:59",
+    };
+  }
+  return data;
 }

@@ -50,7 +50,13 @@ export async function POST(req: Request, { params }: Ctx) {
       }
     }
 
-    const doc = await client.create({ _type: def.type, ...set });
+    const doc = await client.create({
+      ...(def.privateIdPrefix
+        ? { _id: `${def.privateIdPrefix}.${crypto.randomUUID()}` }
+        : {}),
+      _type: def.type,
+      ...set,
+    });
     revalidateFor(def);
     return json({ ok: true, id: doc._id }, 201);
   } catch (e) {

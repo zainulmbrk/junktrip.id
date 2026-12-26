@@ -51,12 +51,23 @@ export interface ResourceDef {
   type: string; // _type di Sanity
   label: string;
   singular: string;
-  group: "Katalog" | "Blog" | "Konten Beranda" | "Halaman Informasi" | "Pengaturan";
+  group:
+    | "Pesanan"
+    | "Katalog"
+    | "Blog"
+    | "Konten Beranda"
+    | "Halaman Informasi"
+    | "Pengaturan";
   /**
    * Dokumen tunggal (hanya satu di seluruh website, mis. Hero beranda).
    * Tidak punya daftar/tambah/hapus: dashboard langsung membuka form edit.
    */
   singleton?: { id: string };
+  /**
+   * Dokumen dibuat dengan _id "<prefix>.<uuid>". ID yang mengandung titik bersifat
+   * PRIVAT di Sanity: tidak bisa dibaca publik tanpa token (cocok untuk data pelanggan).
+   */
+  privateIdPrefix?: string;
   description: string;
   orderBy: string; // klausa GROQ order()
   publicPath?: string;
@@ -96,7 +107,150 @@ const TRANSMISSION: Option[] = [
   { value: "Manual", label: "Manual" },
 ];
 
+const BOOKING_SERVICE: Option[] = [
+  { value: "paket-wisata", label: "Paket Wisata" },
+  { value: "sewa-mobil", label: "Sewa Mobil" },
+  { value: "sewa-motor", label: "Sewa Motor" },
+  { value: "lainnya", label: "Lainnya" },
+];
+
+const BOOKING_STATUS: Option[] = [
+  { value: "baru", label: "Baru (tanya-tanya)" },
+  { value: "dp", label: "Sudah DP" },
+  { value: "lunas", label: "Lunas" },
+  { value: "selesai", label: "Selesai" },
+  { value: "batal", label: "Batal" },
+];
+
+const BOOKING_SOURCE: Option[] = [
+  { value: "instagram", label: "Instagram" },
+  { value: "whatsapp", label: "WhatsApp" },
+  { value: "google", label: "Google" },
+  { value: "website", label: "Website" },
+  { value: "rekomendasi", label: "Rekomendasi teman" },
+  { value: "lainnya", label: "Lainnya" },
+];
+
+const optLabel = (opts: Option[], v: unknown) =>
+  opts.find((o) => o.value === v)?.label ?? "";
+
+const fmtDay = (iso: unknown) =>
+  typeof iso === "string" && /^\d{4}-\d{2}-\d{2}$/.test(iso)
+    ? new Date(`${iso}T00:00:00Z`).toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      })
+    : "";
+
 export const RESOURCES: ResourceDef[] = [
+  // ---------------------------------------------------------------- PESANAN
+  {
+    key: "pesanan",
+    type: "booking",
+    label: "Pesanan",
+    singular: "pesanan",
+    group: "Pesanan",
+    description:
+      "Catatan pesanan dari WhatsApp. Data ini privat, tidak tampil di website.",
+    orderBy: "_createdAt desc",
+    privateIdPrefix: "pesanan",
+    titleOf: (d) => d.name ?? "(tanpa nama)",
+    subtitleOf: (d) =>
+      join([
+        optLabel(BOOKING_STATUS, d.status),
+        optLabel(BOOKING_SERVICE, d.service),
+        d.item,
+        fmtDay(d.startDate),
+        d.total != null && rp(d.total),
+      ]),
+    fields: [
+      {
+        name: "name",
+        label: "Nama Pelanggan",
+        type: "string",
+        required: true,
+        half: true,
+      },
+      {
+        name: "phone",
+        label: "Nomor WhatsApp",
+        type: "string",
+        kind: "phone",
+        half: true,
+        placeholder: "0878xxxxxxx",
+      },
+      {
+        name: "service",
+        label: "Jenis Layanan",
+        type: "select",
+        required: true,
+        half: true,
+        options: BOOKING_SERVICE,
+        default: "paket-wisata",
+      },
+      {
+        name: "item",
+        label: "Paket / Unit",
+        type: "string",
+        half: true,
+        placeholder: "Tour Lombok 3 Hari 2 Malam",
+      },
+      { name: "startDate", label: "Tanggal Mulai", type: "date", half: true },
+      { name: "endDate", label: "Tanggal Selesai", type: "date", half: true },
+      {
+        name: "pax",
+        label: "Jumlah Orang",
+        type: "number",
+        half: true,
+        min: 1,
+        step: 1,
+      },
+      {
+        name: "total",
+        label: "Total Harga",
+        type: "number",
+        half: true,
+        prefix: "Rp",
+        min: 0,
+        step: 1000,
+      },
+      {
+        name: "paid",
+        label: "Sudah Dibayar",
+        type: "number",
+        half: true,
+        prefix: "Rp",
+        min: 0,
+        step: 1000,
+        help: "DP / pelunasan yang sudah diterima.",
+      },
+      {
+        name: "status",
+        label: "Status",
+        type: "select",
+        required: true,
+        half: true,
+        options: BOOKING_STATUS,
+        default: "baru",
+      },
+      {
+        name: "source",
+        label: "Tahu junktrip dari",
+        type: "select",
+        options: BOOKING_SOURCE,
+        help: "Berguna untuk tahu promosi mana yang paling menghasilkan pesanan.",
+      },
+      {
+        name: "notes",
+        label: "Catatan",
+        type: "text",
+        rows: 4,
+        placeholder: "Titik jemput, hotel, permintaan khusus, dll.",
+      },
+    ],
+  },
   // ---------------------------------------------------------------- KATALOG
   {
     key: "paket-wisata",

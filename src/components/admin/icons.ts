@@ -2,6 +2,7 @@ import {
   Bike,
   BadgeCheck,
   Car,
+  ClipboardList,
   Compass,
   FileText,
   HelpCircle,
@@ -16,6 +17,7 @@ import {
 
 /** Icon sidebar / kartu untuk tiap resource (kunci = ResourceDef.key). */
 export const RESOURCE_ICONS: Record<string, LucideIcon> = {
+  pesanan: ClipboardList,
   "paket-wisata": Compass,
   "sewa-mobil": Car,
   "sewa-motor": Bike,

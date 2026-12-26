@@ -9,6 +9,7 @@ let client: SanityClient | null = null;
 export function getWriteClient(): SanityClient {
   if (client) return client;
 
+  // SANITY_API_WRITE_TOKEN diutamakan; kalau tidak ada, pakai SANITY_API_TOKEN yang sudah ada.
   const token =
     process.env.SANITY_API_WRITE_TOKEN || process.env.SANITY_API_TOKEN;
   if (!token) {
@@ -23,7 +24,9 @@ export function getWriteClient(): SanityClient {
     apiVersion: "2025-02-19",
     token,
     useCdn: false,
-    perspective: "published", // jangan ikutkan draft Studio
+    // "raw": dokumen ber-ID privat (mis. pesanan.<id>) tidak ikut perspektif "published".
+    // Draft Studio tetap disaring lewat filter PUBLISHED di setiap query.
+    perspective: "raw",
   });
   return client;
 }
