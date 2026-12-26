@@ -82,6 +82,15 @@ const ICONS_SERVICE: Option[] = [
   { value: "Clock", label: "Clock (waktu)" },
 ];
 
+const AVAILABILITY: Option[] = [
+  { value: "tersedia", label: "Tersedia" },
+  { value: "disewa", label: "Sedang Disewa" },
+  { value: "perawatan", label: "Dalam Perawatan" },
+];
+
+const statusText = (v: unknown) =>
+  v === "disewa" ? "Sedang disewa" : v === "perawatan" ? "Perawatan" : "";
+
 const TRANSMISSION: Option[] = [
   { value: "Automatic", label: "Automatic (Matic)" },
   { value: "Manual", label: "Manual" },
@@ -97,7 +106,12 @@ export const RESOURCES: ResourceDef[] = [
     group: "Katalog",
     description: "Open trip, private trip, honeymoon, dan paket lainnya.",
     orderBy: "_createdAt desc",
-    revalidate: [{ path: "/" }, { path: "/sitemap.xml" }],
+    revalidate: [
+      { path: "/" },
+      { path: "/paket-wisata" },
+      { path: "/paket-wisata/[slug]", type: "page" },
+      { path: "/sitemap.xml" },
+    ],
     publicPath: "/paket-wisata",
     titleOf: (d) => d.title ?? "(tanpa judul)",
     subtitleOf: (d) =>
@@ -207,6 +221,21 @@ export const RESOURCES: ResourceDef[] = [
         label: "Rencana Perjalanan (Itinerary)",
         type: "itinerary",
       },
+      {
+        name: "seoTitle",
+        label: "Judul SEO (opsional)",
+        type: "string",
+        maxLength: 70,
+        help: "Judul yang tampil di Google. Kosong = otomatis \"Nama Paket | junktrip.id\". Ideal maksimal 60 karakter.",
+      },
+      {
+        name: "seoDescription",
+        label: "Deskripsi SEO (opsional)",
+        type: "text",
+        rows: 2,
+        maxLength: 200,
+        help: "Kosong = diambil dari \"Tentang Paket Wisata Ini\". Ideal 140–160 karakter.",
+      },
     ],
   },
   {
@@ -217,6 +246,7 @@ export const RESOURCES: ResourceDef[] = [
     group: "Katalog",
     description: "Armada mobil untuk disewa harian.",
     orderBy: "_createdAt desc",
+    revalidate: [{ path: "/sewa-mobil" }],
     publicPath: "/sewa-mobil",
     titleOf: (d) => d.title ?? "(tanpa nama)",
     subtitleOf: (d) =>
@@ -225,6 +255,7 @@ export const RESOURCES: ResourceDef[] = [
         d.transmission,
         d.seats && `${d.seats} kursi`,
         d.pricePerDay != null && `${rp(d.pricePerDay)}/hari`,
+        statusText(d.availability),
       ]),
     fields: [
       {
@@ -271,7 +302,15 @@ export const RESOURCES: ResourceDef[] = [
         name: "features",
         label: "Fitur / Fasilitas",
         type: "lines",
-        help: 'Satu poin per baris. Filter "Tipe Layanan" di beranda mencari kata: lepas kunci, dengan driver, vip — tulis salah satunya bila relevan.',
+        help: 'Satu poin per baris. Filter "Tipe Layanan" di beranda mencari kata: driver / sopir, lepas kunci / self drive, vip / mewah — tulis salah satunya bila relevan.',
+      },
+      {
+        name: "availability",
+        label: "Status Unit",
+        type: "select",
+        options: AVAILABILITY,
+        default: "tersedia",
+        help: "\"Sedang Disewa\" / \"Dalam Perawatan\" menampilkan label di kartu dan memindahkan unit ke urutan bawah. Tombol Pesan WA tetap aktif.",
       },
       { name: "image", label: "Foto Mobil", type: "image", required: true },
     ],
@@ -284,6 +323,7 @@ export const RESOURCES: ResourceDef[] = [
     group: "Katalog",
     description: "Armada motor untuk disewa harian.",
     orderBy: "_createdAt desc",
+    revalidate: [{ path: "/sewa-motor" }],
     publicPath: "/sewa-motor",
     titleOf: (d) => d.title ?? "(tanpa nama)",
     subtitleOf: (d) =>
@@ -291,6 +331,7 @@ export const RESOURCES: ResourceDef[] = [
         d.brand,
         d.transmission,
         d.pricePerDay != null && `${rp(d.pricePerDay)}/hari`,
+        statusText(d.availability),
       ]),
     fields: [
       {
@@ -331,7 +372,15 @@ export const RESOURCES: ResourceDef[] = [
         name: "features",
         label: "Fasilitas",
         type: "lines",
-        help: 'Satu poin per baris (Helm, Jas Hujan, dll). Filter "Tipe Motor" di beranda mencari kata: big scooter, automatic, manual.',
+        help: 'Satu poin per baris (Helm, Jas Hujan, dll). Filter "Tipe Motor" di beranda mencari kata: matic / automatic, big scooter / nmax / pcx, manual / trail.',
+      },
+      {
+        name: "availability",
+        label: "Status Unit",
+        type: "select",
+        options: AVAILABILITY,
+        default: "tersedia",
+        help: "\"Sedang Disewa\" / \"Dalam Perawatan\" menampilkan label di kartu dan memindahkan unit ke urutan bawah. Tombol Pesan WA tetap aktif.",
       },
       { name: "image", label: "Foto Motor", type: "image", required: true },
     ],

@@ -9,6 +9,8 @@
 import { client } from "@/sanity/lib/client";
 import type {
   AdvantageProps,
+  CarProps,
+  MotorbikeProps,
   FaqProps,
   ServiceProps,
   TestimonialProps,
@@ -57,6 +59,38 @@ export const getFaqs = () =>
   client.fetch<FaqProps[]>(
     `*[_type == "faq"] | order(order asc) {
       _id, question, answer
+    }`,
+    {},
+    OPTS,
+  );
+
+// ---------------------------------------------------------------- KATALOG
+// Daftar lengkap untuk halaman /paket-wisata, /sewa-mobil, /sewa-motor.
+
+export const getAllTours = () =>
+  client.fetch<TourProps[]>(
+    `*[_type == "tour"] | order(_createdAt desc) {
+      _id, title, "slug": slug.current, badge, location, duration, price, rating, image
+    }`,
+    {},
+    OPTS,
+  );
+
+export const getCars = () =>
+  client.fetch<CarProps[]>(
+    `*[_type == "car"] | order(_createdAt desc) {
+      _id, title, brand, pricePerDay, transmission, seats, features, availability, image
+    }`,
+    {},
+    OPTS,
+  );
+
+export const getMotorbikes = () =>
+  client.fetch<MotorbikeProps[]>(
+    `*[_type == "motorbike" || (_type == "vehicle" && type == "motor")] | order(_createdAt desc) {
+      _id,
+      "title": select(defined(title) => title, name),
+      brand, pricePerDay, transmission, features, availability, image
     }`,
     {},
     OPTS,

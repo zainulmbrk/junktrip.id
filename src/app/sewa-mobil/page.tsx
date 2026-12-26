@@ -1,3 +1,4 @@
+import { catalogMetadata } from "@/lib/seo";
 import RentCar from "@/components/rentCar/RentCar";
 
 type Props = {};
@@ -7,3 +8,5 @@ const RentCarPage = (props: Props) => {
 };
 
 export default RentCarPage;
+
+export const metadata = catalogMetadata("sewa-mobil");

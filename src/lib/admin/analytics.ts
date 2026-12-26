@@ -185,6 +185,8 @@ export type AnalyticsData = {
   daily: DailyPoint[];
   pages: Item[] | null;
   channels: Item[] | null;
+  /** sumber / medium terperinci, mis. "instagram / social" */
+  sources: Item[] | null;
   devices: Item[] | null;
   countries: Item[] | null;
   /** null = custom dimension event_label belum didaftarkan di GA */
@@ -252,7 +254,7 @@ export async function getAnalytics(days: number): Promise<AnalyticsData> {
   ]);
 
   // Bagian tambahan: kalau gagal, cukup bagian itu yang kosong.
-  const [wa, pages, channels, devices, countries, waItems] =
+  const [wa, pages, channels, sources, devices, countries, waItems] =
     await Promise.allSettled([
       runReport(cfg, {
         dateRanges: bothRanges,
@@ -261,6 +263,7 @@ export async function getAnalytics(days: number): Promise<AnalyticsData> {
       }),
       top("pagePath", "screenPageViews", 8),
       top("sessionDefaultChannelGroup", "sessions", 8),
+      top("sessionSourceMedium", "sessions", 10),
       top("deviceCategory", "sessions", 5),
       top("country", "activeUsers", 6),
       runReport(cfg, {
@@ -316,6 +319,7 @@ export async function getAnalytics(days: number): Promise<AnalyticsData> {
     daily,
     pages: ok(pages),
     channels: ok(channels),
+    sources: ok(sources),
     devices: ok(devices),
     countries: ok(countries),
     whatsappItems: waItemsRows,

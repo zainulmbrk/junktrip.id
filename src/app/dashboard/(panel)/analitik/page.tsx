@@ -42,6 +42,30 @@ const DEVICE: Record<string, string> = {
 const rename = (items: Item[] | null, map: Record<string, string>) =>
   items?.map((i) => ({ ...i, label: map[i.label] ?? i.label })) ?? null;
 
+// "instagram / social" -> "instagram · media sosial"
+const MEDIUM: Record<string, string> = {
+  organic: "pencarian",
+  social: "media sosial",
+  referral: "link dari situs lain",
+  cpc: "iklan berbayar",
+  paid: "iklan berbayar",
+  email: "email",
+  chat: "chat / pesan",
+  "(none)": "tanpa medium",
+  "(not set)": "tidak diketahui",
+};
+
+const prettySource = (items: Item[] | null) =>
+  items?.map((i) => {
+    const [source = "", medium = ""] = i.label.split(" / ");
+    if (source === "(direct)") {
+      return { ...i, label: "Langsung (ketik, bookmark, WA)" };
+    }
+    if (source === "(not set)") return { ...i, label: "Tidak diketahui" };
+    const src = source;
+    return { ...i, label: `${src} · ${MEDIUM[medium] ?? medium}` };
+  }) ?? null;
+
 const cleanCountry = (items: Item[] | null) =>
   items?.map((i) => ({
     ...i,
@@ -250,7 +274,7 @@ export default async function AnalitikPage({
               </Link>
             ))}
           </nav>
-          <Link
+          <a
             href="https://analytics.google.com/"
             target="_blank"
             rel="noopener noreferrer"
@@ -258,7 +282,7 @@ export default async function AnalitikPage({
           >
             <ExternalLink className="w-3.5 h-3.5" />
             Buka Google Analytics
-          </Link>
+          </a>
         </div>
       </div>
 
@@ -367,6 +391,29 @@ export default async function AnalitikPage({
                 labelWidth="w-28"
               />
             </div>
+          </div>
+
+          <div className={`${cardCls} p-5 sm:p-6`}>
+            <BarList
+              title="Sumber terperinci"
+              subtitle="Sesi menurut sumber dan medium: dari mana tepatnya pengunjung datang"
+              items={prettySource(data.sources)}
+              labelWidth="w-64"
+              empty="Belum ada data sumber pada periode ini."
+            />
+            <p className="text-xs text-muted-foreground leading-relaxed mt-5 pt-4 border-t border-muted">
+              <b className="text-primary">Agar sumbernya terbaca jelas</b>,
+              tambahkan penanda di ujung link yang Anda bagikan, misalnya{" "}
+              <code className="bg-muted/50 px-1 rounded">
+                ?utm_source=instagram&amp;utm_medium=social
+              </code>
+              . Untuk WhatsApp pakai{" "}
+              <code className="bg-muted/50 px-1 rounded">
+                ?utm_source=whatsapp&amp;utm_medium=chat
+              </code>
+              . Tanpa penanda, klik dari WhatsApp dan chat tercatat sebagai
+              &quot;Langsung&quot;.
+            </p>
           </div>
 
           <p className="text-xs text-muted-foreground leading-relaxed">
